@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "questionCount": 164,
+  "errors": [],
+  "warnings": [
+    "164 target senses lack independent CEFR verification; not required in context mode",
+    "answer positions repeat every four questions; runtime options are shuffled"
+  ],
+  "answerCounts": [
+    41,
+    41,
+    41,
+    41
+  ],
+  "tierCounts": {
+    "1": 33,
+    "2": 33,
+    "3": 33,
+    "4": 33,
+    "5": 32
+  },
+  "coverage": 1.0,
+  "targetSenseLevels": {
+    "unverified": 164
+  },
+  "wordCountRange": [
+    16,
+    18
+  ],
+  "notVerifiedByCode": [
+    "semantic uniqueness",
+    "CEFR evidence validity",
+    "context difficulty",
+    "browser interactions"
+  ]
+}

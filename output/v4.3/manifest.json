@@ -1,0 +1,113 @@
+{
+  "release": "v4.3 / Framework 2.2.0",
+  "repository": "https://github.com/jameszdog101-ui/vocab-quiz-system",
+  "branch": "main",
+  "questionContentUnchanged": true,
+  "tests": {
+    "tools": 10,
+    "runtimeLogic": 12,
+    "browserVerified": false
+  },
+  "files": {
+    ".gitignore": {
+      "bytes": 125,
+      "sha256": "03f12751cd5ed5567d776f975be9003ce4a4f371e20798392a02db7fc0bbd53d"
+    },
+    ".gitattributes": {
+      "bytes": 91,
+      "sha256": "be35943c56f15929201ada611c1f93cc1418eb6b36f9f7ca4a50932b9b9d1bbe"
+    },
+    "README.md": {
+      "bytes": 2724,
+      "sha256": "f60b80dabd214352380adca824d8d7a09b335752740fe63fd83e794ed7cee7e1"
+    },
+    "ChatGPT_Project_Prompt_v4.3.txt": {
+      "bytes": 3241,
+      "sha256": "a6b64e0011408941820e7b87942a9058fa6fe8aabd6cd33ffd9061f59a3410b1"
+    },
+    "單字自動命題_RAG_v4.3_教材涵蓋與效率優化.md": {
+      "bytes": 14640,
+      "sha256": "26fdb9d5696903c20ce632672295036c548c1ebae372ae09b8b13143e435967d"
+    },
+    "CEFR_英文單字四選一命題清單.md": {
+      "bytes": 8443,
+      "sha256": "f2124ebbff35112b0176c6863deb08d1159b111681faede639bcdc907c8e71c0"
+    },
+    "tools/build_quiz.py": {
+      "bytes": 2281,
+      "sha256": "def59da6f87f78ddd950913189e6cf1aafc680eb663ff72e6bc00c4d6b0b2362"
+    },
+    "tools/finalize_bank.py": {
+      "bytes": 2704,
+      "sha256": "5a74bfd518db7a186ee03a042a831a5bec75c52ff698dbbf3bb0e4174e4937aa"
+    },
+    "tools/lexical_cache.py": {
+      "bytes": 2112,
+      "sha256": "cb258d3423f55553d4f1a53ea6b21d594b26aecec2db27f36e2b6887bd4f2c89"
+    },
+    "tools/migrate_ivy_u25.py": {
+      "bytes": 12525,
+      "sha256": "94805021cc00b35c8ab3145fe50956d204b0c7cbb3936697acd521b6a93d16d9"
+    },
+    "tools/render_review.py": {
+      "bytes": 2313,
+      "sha256": "8bdd2a1e8a89aac39e090f0d3abdd1f38d0dc374184e73d907bc033d05f58616"
+    },
+    "tools/run_progress.py": {
+      "bytes": 4603,
+      "sha256": "600a8d98b4c83fb2cee4945cafd9edc3b414d135ecd79e83b077bcee8ed8a9ec"
+    },
+    "tools/test_tools.py": {
+      "bytes": 7231,
+      "sha256": "4486854f34f3ea77946143931d0da24343bac4f36b4b87d1d4fcecfcabfa1ad1"
+    },
+    "tools/validate_bank.py": {
+      "bytes": 11037,
+      "sha256": "c002558001082464f95592e35a12e9eef369466c2e0f67099e167f15c5255ed2"
+    },
+    "tools/test_runtime.cjs": {
+      "bytes": 13625,
+      "sha256": "6f505fe8d68e1c8884bfeb0875a79b34c70f2be94e12762855db48166d10544c"
+    },
+    "output/v4.3/bank.json": {
+      "bytes": 1941729,
+      "sha256": "c73a5b3dac22603217d186c45f7c8fa9ba6a924c5631cee6ab3c906cf8ab356d"
+    },
+    "output/v4.3/check-report.md": {
+      "bytes": 5621,
+      "sha256": "175b8efe202a4680be64d5ed9c18d1579f18489d70f7a5c893bf98ed8739a6d8"
+    },
+    "output/v4.3/Ivy_U25_164_A2_Context_v2.2.html": {
+      "bytes": 282222,
+      "sha256": "51b294b71bce0f09d0b4de590326fd44ccdbaf15ab148cd727d8de61da2b5bb0"
+    },
+    "output/v4.3/Ivy_U25_164_A2_Context_v2.2.validation.json": {
+      "bytes": 1011,
+      "sha256": "ff4909f1d33e597c28782ea6ad446f376998cff59ad1874b3fb58dd9d84a4549"
+    },
+    "output/v4.3/progress.json": {
+      "bytes": 16511,
+      "sha256": "c46a00c4e5338aa4b606fac3b2117ebf1a5c82b18230a361f7785173fb1e10dd"
+    },
+    "output/v4.3/review-draft.md": {
+      "bytes": 204962,
+      "sha256": "13e246a47a59c2dece6c8670203f9364ef90d74c6a2bbbb8997b107cc22372a5"
+    },
+    "output/v4.3/runtime-test-report.json": {
+      "bytes": 259,
+      "sha256": "82a5d3ab35acb7cb6158d1d2427ff3f275a7a8e36c3b833d1c172edcc3ad6ed7"
+    },
+    "output/v4.3/tool-test-report.json": {
+      "bytes": 207,
+      "sha256": "24423297f3ca979c5394f54dd8e079279c236f0e5637cad9d6062ddea70254f6"
+    },
+    "output/v4.3/validation.json": {
+      "bytes": 683,
+      "sha256": "f955cd37d08c848a41547f48ff09e849130f75641715847b21ebfcf1b4a2093a"
+    },
+    "output/v4.3/Voc_System_v2.2_Framework.html": {
+      "bytes": 79104,
+      "sha256": "bbae26b251ad2485773e2b4f9c589cc7c41be68a5d94aa60ea3e3ac01e555ea2"
+    }
+  }
+}

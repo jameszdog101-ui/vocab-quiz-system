@@ -1,0 +1,13 @@
+{
+  "passed": 12,
+  "failed": 0,
+  "environment": "Node VM with DOM doubles",
+  "browserVerified": false,
+  "notTested": [
+    "actual viewport position",
+    "mobile layout",
+    "real file download",
+    "native sharing",
+    "PDF/ZIP browser exports"
+  ]
+}

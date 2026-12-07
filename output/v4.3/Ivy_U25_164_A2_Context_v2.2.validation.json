@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "questionCount": 164,
+  "errors": [],
+  "warnings": [
+    "164 target senses lack independent CEFR verification; not required in context mode",
+    "answer positions repeat every four questions; runtime options are shuffled"
+  ],
+  "answerCounts": [
+    41,
+    41,
+    41,
+    41
+  ],
+  "tierCounts": {
+    "1": 33,
+    "2": 33,
+    "3": 33,
+    "4": 33,
+    "5": 32
+  },
+  "coverage": 1.0,
+  "targetSenseLevels": {
+    "unverified": 164
+  },
+  "wordCountRange": [
+    16,
+    18
+  ],
+  "notVerifiedByCode": [
+    "semantic uniqueness",
+    "CEFR evidence validity",
+    "context difficulty",
+    "browser interactions"
+  ],
+  "frameworkSha256": "bbae26b251ad2485773e2b4f9c589cc7c41be68a5d94aa60ea3e3ac01e555ea2",
+  "bankSha256": "c73a5b3dac22603217d186c45f7c8fa9ba6a924c5631cee6ab3c906cf8ab356d",
+  "htmlSha256": "51b294b71bce0f09d0b4de590326fd44ccdbaf15ab148cd727d8de61da2b5bb0",
+  "embeddedDataExact": true,
+  "frameworkOutsideDataExact": true
+}

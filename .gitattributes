@@ -1,0 +1,2 @@
+# Preserve exact release bytes so SHA-256 manifests remain valid across platforms.
+* -text

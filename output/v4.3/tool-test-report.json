@@ -1,0 +1,8 @@
+{
+  "testsRun": 10,
+  "failures": 0,
+  "errors": 0,
+  "passed": true,
+  "faultInjectionCases": 13,
+  "scope": "Deterministic data validation, serialization, cache, answer order and checkpoint tests"
+}
