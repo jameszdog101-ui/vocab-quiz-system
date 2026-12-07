@@ -5,6 +5,7 @@ import json
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from release_contract import load_lock, review_fingerprint, review_errors
 
 STAGES = ['source', 'generate', 'review', 'revise', 'export', 'verify']
 
@@ -19,6 +20,12 @@ def update(path, action, stage=None, bank=None, ids=None, reason='', run_id=None
         'events': [], 'activeStage': None, 'completedQuestionIds': [], 'bankSha256': None}
     if run_id and data['runId'] != run_id:
         raise ValueError('runId mismatch; use a separate checkpoint file for a new run')
+    ending_stage = data.get('activeStage', {}).get('stage') if data.get('activeStage') else None
+    if data.get('schemaVersion') == 2:
+        receipt = json.loads((path.parent/'preflight.json').read_text(encoding='utf-8'))
+        _, digest = load_lock()
+        if receipt.get('status') != 'ready' or receipt.get('lockSha256') != digest or data.get('preflightLockSha256') != digest:
+            raise ValueError('Preflight missing, blocked or outdated; obtain matching tools before continuing')
     if action == 'start':
         if data['activeStage']:
             raise ValueError('A stage is active; end it or abort it with a reason before continuing')
@@ -43,16 +50,43 @@ def update(path, action, stage=None, bank=None, ids=None, reason='', run_id=None
         if source.get('settings', {}).get('cefrMode', '').endswith('-Context'):
             passed &= {i['questionId'] for i in source['items'] if i.get('contextReviewStatus') == 'passed'}
         if ids and not set(ids) <= qids: raise ValueError('Checkpoint IDs are not in bank')
-        hashes = {str(q['id']): hashlib.sha256(json.dumps(q, sort_keys=True, ensure_ascii=False).encode()).hexdigest() for q in source['questions']}
+        item_map = {i['questionId']: i for i in source['items']}
+        if data.get('schemaVersion') == 2:
+            hashes = {str(q['id']): review_fingerprint(source, q, item_map[q['id']]) for q in source['questions']}
+        else:
+            hashes = {str(q['id']): hashlib.sha256(json.dumps(q, sort_keys=True, ensure_ascii=False).encode()).hexdigest() for q in source['questions']}
         previous = data.get('questionHashes', {})
         changed = {int(qid) for qid, digest in hashes.items() if qid in previous and previous[qid] != digest}
         invalidated = (set(data.get('invalidatedQuestionIds', [])) | changed) & qids
-        if ids:
+        revision_required = set(data.get('revisionRequiredQuestionIds', [])) & qids
+        if data.get('schemaVersion') == 2:
+            revised = changed & set(data.get('completedQuestionIds', []))
+            revision_required |= revised
+            if revised:
+                data.setdefault('revisionHistory', []).append({'detectedAt':now(), 'questionIds':sorted(revised),
+                    'beforeSha256':{str(qid):previous[str(qid)] for qid in revised},
+                    'afterSha256':{str(qid):hashes[str(qid)] for qid in revised}, 'status':'needs-review'})
+        is_review_confirmation = data.get('schemaVersion') != 2 or action == 'checkpoint' or (action == 'end' and ending_stage in ['review', 'revise'])
+        if ids and is_review_confirmation:
             if not set(ids) <= passed: raise ValueError('Explicitly reviewed IDs must have passed language/context records')
+            if data.get('schemaVersion') == 2:
+                if set(ids) & revision_required and not reason.strip():
+                    raise ValueError('Changed previously reviewed questions require an explicit revision reason')
+                for q in source['questions']:
+                    if q['id'] in ids:
+                        failures = review_errors(source, q, item_map[q['id']])
+                        if failures: raise ValueError('; '.join(failures))
+                if set(ids) & revision_required:
+                    data.setdefault('revisionHistory', []).append({'reviewedAt':now(), 'questionIds':sorted(set(ids) & revision_required),
+                        'reason':reason, 'status':'review-recorded'})
+                    revision_required -= set(ids)
             invalidated -= set(ids)
+        if data.get('schemaVersion') == 2:
+            passed = {q['id'] for q in source['questions'] if q['id'] in passed and not review_errors(source, q, item_map[q['id']])}
         data['questionHashes'] = hashes
         data['changedQuestionIds'] = sorted(changed)
         data['invalidatedQuestionIds'] = sorted(invalidated)
+        if data.get('schemaVersion') == 2: data['revisionRequiredQuestionIds'] = sorted(revision_required)
         data['bankPath'] = str(bank.resolve())
         data['bankSha256'] = hashlib.sha256(payload).hexdigest()
         data['completedQuestionIds'] = sorted((qids & passed) - invalidated)

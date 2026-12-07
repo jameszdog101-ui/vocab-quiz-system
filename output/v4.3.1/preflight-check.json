@@ -1,0 +1,32 @@
+{
+  "version": "4.3.1",
+  "createdAt": "2026-12-07T18:25:30.407598+00:00",
+  "status": "ready",
+  "errors": [],
+  "pythonVersion": "3.12.10",
+  "files": {
+    "START_HERE.md": "4745fe8874b83a237792afb02f10421391022248b76de957c43a818588697c20",
+    "ChatGPT_Project_Prompt_v4.3.1.txt": "6a72417302665f74cfce3b7967614cd67b3d9813c821b966a3fa254c18cbc699",
+    "單字自動命題_RAG_v4.3.1_啟動檢查與正式交付.md": "ad92d73f1ca3499eceeea0003628b4b4c3c09394839f0eac421f2fe569e0daaf",
+    "CEFR_英文單字四選一命題清單.md": "f2124ebbff35112b0176c6863deb08d1159b111681faede639bcdc907c8e71c0",
+    "output/v4.3/Voc_System_v2.2_Framework.html": "bbae26b251ad2485773e2b4f9c589cc7c41be68a5d94aa60ea3e3ac01e555ea2",
+    "tools/build_quiz.py": "1c4202c0f30b103b6a4e11f5c25bc78ebf6608f9180b940d49bbacffcbaa6d89",
+    "tools/finalize_bank.py": "47f0c8e795b8e9a9522397aacaf433a336b2c66bbc201695280fa14fa6f4ddc3",
+    "tools/lexical_cache.py": "cb258d3423f55553d4f1a53ea6b21d594b26aecec2db27f36e2b6887bd4f2c89",
+    "tools/migrate_ivy_u25.py": "6dbc8b308ff51ccb21d096881653f6a91652d037bea7af68dd6f72fadc6706c3",
+    "tools/preflight.py": "32387f4ba28f75c75ac5d9bf9ef72f7e08c09289ea8681f9ec392a509f9b1a87",
+    "tools/record_review.py": "5b5e2419aa9a8046fc2fc4b5d72596feb5c753f36c39cc0784fd5ac2aedeac53",
+    "tools/release_contract.py": "4baa5cd8ad25c351d4a98889848acf5a0308fdcb3dce83915b5e1f4bf4ebfd86",
+    "tools/release_quiz.py": "72787d8536510a38d7516aa18443884f50fc06dc5d64c609b1df0aa2adf67db4",
+    "tools/render_review.py": "8bdd2a1e8a89aac39e090f0d3abdd1f38d0dc374184e73d907bc033d05f58616",
+    "tools/run_progress.py": "683e38450d6fce7c77f6099ddd01aede1d2ab0d953e30dbfa0f40e16fd9f7a17",
+    "tools/test_release.py": "7eed7e62d1a8968096897e09ce913ed3af090463141a1b38adcfaba376c4b847",
+    "tools/test_tools.py": "4486854f34f3ea77946143931d0da24343bac4f36b4b87d1d4fcecfcabfa1ad1",
+    "tools/validate_bank.py": "39c69396d723d1b9541412b56c6178037ce57a4225a4ce925aaf3a2a52a53b00",
+    "tools/test_runtime.cjs": "6f505fe8d68e1c8884bfeb0875a79b34c70f2be94e12762855db48166d10544c",
+    "README.md": "7737b513f5c0c2f64e792001ee9ee2848d47ee5590f5aaaa89c445e5e15c1bce"
+  },
+  "lockSha256": "d1a6918c97aa1164714ac429c44751ce771e8e329be645e29adda764490d6092",
+  "sourceCommit": "3d1e6ec3f258b5e059c0c6723102e6e90d54f858",
+  "nodeVersion": "v24.18.0"
+}

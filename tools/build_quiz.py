@@ -1,11 +1,9 @@
 """Build a student HTML from a validated bank and versioned framework (stdlib only)."""
-import argparse
-import hashlib
 import json
 import re
-from pathlib import Path
 
 from validate_bank import validate
+from release_contract import check_framework
 
 DATA = re.compile(r'(<script id="quizData" type="application/json">)([\s\S]*?)(</script>)')
 
@@ -17,6 +15,7 @@ def build(bank, template):
     matches = list(DATA.finditer(template))
     if len(matches) != 1:
         raise ValueError('Framework must contain exactly one quizData block')
+    check_framework(template)
     payload = {'examConfig': bank['examConfig'], 'questionPool': bank['questions']}
     encoded = json.dumps(payload, ensure_ascii=False, indent=2)
     for char, escaped in [('<', '\\u003c'), ('\u2028', '\\u2028'), ('\u2029', '\\u2029')]:
@@ -29,23 +28,10 @@ def build(bank, template):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('bank', type=Path)
-    ap.add_argument('framework', type=Path)
-    ap.add_argument('output', type=Path)
-    args = ap.parse_args()
-    bank = json.loads(args.bank.read_text(encoding='utf-8-sig'))
-    template = args.framework.read_bytes().decode('utf-8-sig')
-    result, report = build(bank, template)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(result, encoding='utf-8', newline='')
-    report.update(frameworkSha256=hashlib.sha256(args.framework.read_bytes()).hexdigest(),
-                  bankSha256=hashlib.sha256(args.bank.read_bytes()).hexdigest(),
-                  htmlSha256=hashlib.sha256(args.output.read_bytes()).hexdigest(),
-                  embeddedDataExact=True, frameworkOutsideDataExact=True)
-    args.output.with_suffix('.validation.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
-    print(f'Built {args.output}: {report["questionCount"]} questions')
+    # Keep the old command name, but do not leave a CLI route around release checks.
+    from release_quiz import main as release_main
+    return release_main()
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

@@ -1,0 +1,13 @@
+# v4.3.1 啟動方式
+
+請使用完整同版本儲存庫或工具包，保留原本目錄結構。單獨貼 prompt、只看 README，或只有 Framework 檔案，不能代替實際工具執行。
+
+1. 將專案指令換成 ChatGPT_Project_Prompt_v4.3.1.txt。
+2. 使用 Python 3.10 以上與 Node.js；不需安裝 npm 套件。
+3. 在根目錄先執行 `python tools/preflight.py`，只有 status=ready 才開始。
+4. 新命題以 `python tools/preflight.py --run-dir runs/本次ID --run-id 本次ID` 建立 run。接續已核准草稿時加 `--repair-reason "實際原因"`，不重問設定、不捏造舊時間。
+5. 依 v4.3.1 規範產生與審查題庫，逐批記錄真實計時，最後由 release_quiz.py 交付。
+
+GitHub 或工具取得受阻時，保存具體錯誤及缺項。可使用已上傳的同版本完整副本；不得重寫框架、縮減主題庫或改 lock 來繞過檢查。
+
+既有 U25 測驗仍可直接開啟，題目與 Framework 2.2 未改。本次修補處理的是之後的命題與交付流程。U26 原始題庫／HTML 未提供，不能把修補工具說成已修復 U26 全卷。

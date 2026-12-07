@@ -31,6 +31,19 @@ def finalize(bank, seed=None):
         result['settings']['answerPositionSeed'] = seed
     for index, q in enumerate(questions):
         item = items[q['id']]
+        if 'clueQuotes' in item:
+            quotes = item.pop('clueQuotes')
+            if not isinstance(quotes, list) or not quotes: raise ValueError(f'Q{q["id"]}: clueQuotes must be a nonempty list')
+            spans = []
+            for quote in quotes:
+                if not isinstance(quote, str) or not quote.strip() or '_' in quote:
+                    raise ValueError(f'Q{q["id"]}: quote must be an exact nonblank clue')
+                matches = list(re.finditer(re.escape(quote), q['text']))
+                if len(matches) != 1:
+                    raise ValueError(f'Q{q["id"]}: clue quote missing or ambiguous; supply explicit clueSpans')
+                spans.append({'start':matches[0].start(), 'end':matches[0].end(), 'quote':quote})
+            item['clueSpans'] = spans
+            item['decisiveClue'] = ' | '.join(quotes)
         checks = item['optionChecks']
         if len(checks) != 4 or sum(c.get('acceptable') is True for c in checks) != 1 or not checks[q['answer']].get('acceptable'):
             raise ValueError(f'Q{q["id"]}: resolve option checks before finalizing')

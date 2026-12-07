@@ -3,3 +3,5 @@ tools/test-deps/node_modules/
 output/browser-test-profile*/
 output/v4.3/runtime-check.js
 output/v4.3/smoke.html
+runs/
+output/Voc_v4.3.1_Optimization_Package.zip

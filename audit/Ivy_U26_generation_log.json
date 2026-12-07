@@ -1,0 +1,214 @@
+{
+  "type": "retrospective_log",
+  "date": "2026-12-07",
+  "historical_timing_available": false,
+  "official_run_progress_used": false,
+  "settings": {
+    "name": "Ivy U26 單字與片語測驗",
+    "mode": "A2-Context",
+    "questionCount": 140,
+    "wordCount": [
+      16,
+      18
+    ],
+    "maxSentences": 1,
+    "tiers": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "framework": "2.2",
+    "directIntegrationApproved": true
+  },
+  "stages": [
+    {
+      "stage": "source",
+      "status": "completed",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    },
+    {
+      "stage": "dedup",
+      "status": "completed",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    },
+    {
+      "stage": "approval",
+      "status": "completed",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    },
+    {
+      "stage": "generate",
+      "status": "draft_completed",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    },
+    {
+      "stage": "structure",
+      "status": "partial_pass",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    },
+    {
+      "stage": "word_count",
+      "status": "failed",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    },
+    {
+      "stage": "semantic_review",
+      "status": "incomplete",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    },
+    {
+      "stage": "context_review",
+      "status": "unverified",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    },
+    {
+      "stage": "revision",
+      "status": "incomplete",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    },
+    {
+      "stage": "official_validation",
+      "status": "not_run",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    },
+    {
+      "stage": "framework_build",
+      "status": "not_completed",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    },
+    {
+      "stage": "standalone_export",
+      "status": "draft_completed",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    },
+    {
+      "stage": "static_verification",
+      "status": "partial_pass",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    },
+    {
+      "stage": "browser_verification",
+      "status": "not_run",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    },
+    {
+      "stage": "progress_tracking",
+      "status": "not_run",
+      "start": null,
+      "end": null,
+      "elapsedSeconds": null
+    }
+  ],
+  "metrics": {
+    "sourceRows": 143,
+    "targets": 140,
+    "questions": 140,
+    "tiers": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "answerDistribution": {
+      "A": 35,
+      "B": 35,
+      "C": 35,
+      "D": 35
+    },
+    "wordCounts": {
+      "16": 1,
+      "17": 70,
+      "18": 68,
+      "19": 1
+    },
+    "wordCountFailures": [
+      "Q128"
+    ],
+    "draftCount": 140,
+    "htmlJsonEqual": true,
+    "sourceHashEqual": true,
+    "nodeSyntaxCheck": "pass",
+    "browserTest": "not_run"
+  },
+  "failures": [
+    {
+      "id": "F01",
+      "priority": "P0",
+      "summary": "指定框架未整合；原始 GitHub 錯誤未知"
+    },
+    {
+      "id": "F02",
+      "priority": "P0",
+      "summary": "主題庫結構及逐項語意審核未完成"
+    },
+    {
+      "id": "F03",
+      "priority": "P1",
+      "summary": "Q128 句長超限"
+    },
+    {
+      "id": "F04",
+      "priority": "P0",
+      "summary": "A2-Context 未核實"
+    },
+    {
+      "id": "F05",
+      "priority": "P1",
+      "summary": "完整詳解缺失"
+    },
+    {
+      "id": "F06",
+      "priority": "P0",
+      "summary": "官方驗證與瀏覽器驗收未執行"
+    },
+    {
+      "id": "F07",
+      "priority": "P1",
+      "summary": "無階段耗時與修訂歷程"
+    },
+    {
+      "id": "F08",
+      "priority": "P1",
+      "summary": "未驗收草稿提前交付"
+    }
+  ],
+  "sha256": {
+    "ALCAS V2": "13a99da091ef8ca0cd60ca74a30b1d6f7b92075e49cf61eac64fa823f3959d2f",
+    "Ivy_U26_source_snapshot.json": "542e3cc1d986d8ae6329be10fd9801ddd921d77039516f944eeefbf54b0844db",
+    "Ivy_U26_bank_draft.json": "e7305522ab98772957f2c5fc8d14a488979e3322506f350c61301e8d8e2fc2d9",
+    "Ivy U26 單字與片語測驗.html": "f9d58815b6e4b3ceb95eb9f1ed2415844232909b1fff4b77be76c6aa95981524",
+    "Ivy_U26_review_draft.md": "fb8167c85bd9db10285c0c771bd7479fb1c37d7957c86943ac6b78820a7de56f",
+    "Ivy_U26_validation.txt": "379bbbf27c28b59a707e5c04597acecb7876e407418d78d7a49818a727724b52",
+    "ivywork/template.html": "9b59483a82c598ad2ae0a2f487c12e120d68ac7d08e935905cbe9ac1942ea5ab"
+  },
+  "originalArtifactsModified": false
+}

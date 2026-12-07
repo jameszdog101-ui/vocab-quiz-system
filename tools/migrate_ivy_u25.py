@@ -172,4 +172,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit('Historical U25 migration is not a release entry point; use tools/preflight.py and tools/release_quiz.py')

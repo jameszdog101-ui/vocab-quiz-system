@@ -1,0 +1,7 @@
+{
+  "testsRun": 18,
+  "passed": true,
+  "failures": 0,
+  "errors": 0,
+  "scope": "Fault-injection and fixture releases only; no production U26 review or browser testing"
+}

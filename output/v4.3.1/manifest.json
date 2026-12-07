@@ -1,0 +1,174 @@
+{
+  "version": "4.3.1",
+  "frameworkVersion": "2.2.0",
+  "tests": {
+    "tools": 10,
+    "release": 18,
+    "runtimeLogic": 12,
+    "realBrowserTested": false
+  },
+  "u26Repaired": false,
+  "lockSha256": "d1a6918c97aa1164714ac429c44751ce771e8e329be645e29adda764490d6092",
+  "files": {
+    ".gitattributes": {
+      "bytes": 91,
+      "sha256": "be35943c56f15929201ada611c1f93cc1418eb6b36f9f7ca4a50932b9b9d1bbe"
+    },
+    ".gitignore": {
+      "bytes": 174,
+      "sha256": "29d5cb32f8d132279b5ff735e1b702dd86198eeb340090ce2246641880dc029c"
+    },
+    "CEFR_英文單字四選一命題清單.md": {
+      "bytes": 8443,
+      "sha256": "f2124ebbff35112b0176c6863deb08d1159b111681faede639bcdc907c8e71c0"
+    },
+    "ChatGPT_Project_Prompt_v4.3.1.txt": {
+      "bytes": 4891,
+      "sha256": "6a72417302665f74cfce3b7967614cd67b3d9813c821b966a3fa254c18cbc699"
+    },
+    "ChatGPT_Project_Prompt_v4.3.txt": {
+      "bytes": 3241,
+      "sha256": "a6b64e0011408941820e7b87942a9058fa6fe8aabd6cd33ffd9061f59a3410b1"
+    },
+    "README.md": {
+      "bytes": 4415,
+      "sha256": "7737b513f5c0c2f64e792001ee9ee2848d47ee5590f5aaaa89c445e5e15c1bce"
+    },
+    "START_HERE.md": {
+      "bytes": 1118,
+      "sha256": "4745fe8874b83a237792afb02f10421391022248b76de957c43a818588697c20"
+    },
+    "audit/Ivy_U26_generation_log.json": {
+      "bytes": 4754,
+      "sha256": "92d27226a946b8b38953c7da8805d09b311e4dba45ace4c4989d7390794243ea"
+    },
+    "audit/Ivy_U26_generation_log.md": {
+      "bytes": 6773,
+      "sha256": "004a6ae346ba07f6312f5c20166885622a4d6c15a7534387a41b31b35cd00b4d"
+    },
+    "config/release-lock.json": {
+      "bytes": 2724,
+      "sha256": "d1a6918c97aa1164714ac429c44751ce771e8e329be645e29adda764490d6092"
+    },
+    "output/v4.3.1/check-report.md": {
+      "bytes": 4629,
+      "sha256": "72f94bfd219fb7fd47fba46e9ab10c63e1de0d0905d5703cdf003807b81ddcb7"
+    },
+    "output/v4.3.1/preflight-check.json": {
+      "bytes": 2352,
+      "sha256": "96b4fd900d424771772444ced2aa55e693630381783a0383c341c882d9caa8c2"
+    },
+    "output/v4.3.1/release-test-report.json": {
+      "bytes": 171,
+      "sha256": "59054441cb9af4613853639b7694f22500ece99e86e65fff69d1302fd2d16acd"
+    },
+    "output/v4.3/Ivy_U25_164_A2_Context_v2.2.html": {
+      "bytes": 282222,
+      "sha256": "51b294b71bce0f09d0b4de590326fd44ccdbaf15ab148cd727d8de61da2b5bb0"
+    },
+    "output/v4.3/Ivy_U25_164_A2_Context_v2.2.validation.json": {
+      "bytes": 1011,
+      "sha256": "ff4909f1d33e597c28782ea6ad446f376998cff59ad1874b3fb58dd9d84a4549"
+    },
+    "output/v4.3/Voc_System_v2.2_Framework.html": {
+      "bytes": 79104,
+      "sha256": "bbae26b251ad2485773e2b4f9c589cc7c41be68a5d94aa60ea3e3ac01e555ea2"
+    },
+    "output/v4.3/bank.json": {
+      "bytes": 1941729,
+      "sha256": "c73a5b3dac22603217d186c45f7c8fa9ba6a924c5631cee6ab3c906cf8ab356d"
+    },
+    "output/v4.3/check-report.md": {
+      "bytes": 5621,
+      "sha256": "175b8efe202a4680be64d5ed9c18d1579f18489d70f7a5c893bf98ed8739a6d8"
+    },
+    "output/v4.3/manifest.json": {
+      "bytes": 4111,
+      "sha256": "2b0a4c57aa100ad0e0674b3520ea9511a6ede72738ddfe738476f34cb02c8967"
+    },
+    "output/v4.3/progress.json": {
+      "bytes": 16511,
+      "sha256": "c46a00c4e5338aa4b606fac3b2117ebf1a5c82b18230a361f7785173fb1e10dd"
+    },
+    "output/v4.3/review-draft.md": {
+      "bytes": 204962,
+      "sha256": "13e246a47a59c2dece6c8670203f9364ef90d74c6a2bbbb8997b107cc22372a5"
+    },
+    "output/v4.3/runtime-test-report.json": {
+      "bytes": 259,
+      "sha256": "82a5d3ab35acb7cb6158d1d2427ff3f275a7a8e36c3b833d1c172edcc3ad6ed7"
+    },
+    "output/v4.3/tool-test-report.json": {
+      "bytes": 207,
+      "sha256": "24423297f3ca979c5394f54dd8e079279c236f0e5637cad9d6062ddea70254f6"
+    },
+    "output/v4.3/validation.json": {
+      "bytes": 683,
+      "sha256": "f955cd37d08c848a41547f48ff09e849130f75641715847b21ebfcf1b4a2093a"
+    },
+    "tools/build_quiz.py": {
+      "bytes": 1453,
+      "sha256": "1c4202c0f30b103b6a4e11f5c25bc78ebf6608f9180b940d49bbacffcbaa6d89"
+    },
+    "tools/finalize_bank.py": {
+      "bytes": 3551,
+      "sha256": "47f0c8e795b8e9a9522397aacaf433a336b2c66bbc201695280fa14fa6f4ddc3"
+    },
+    "tools/lexical_cache.py": {
+      "bytes": 2112,
+      "sha256": "cb258d3423f55553d4f1a53ea6b21d594b26aecec2db27f36e2b6887bd4f2c89"
+    },
+    "tools/migrate_ivy_u25.py": {
+      "bytes": 12642,
+      "sha256": "6dbc8b308ff51ccb21d096881653f6a91652d037bea7af68dd6f72fadc6706c3"
+    },
+    "tools/preflight.py": {
+      "bytes": 4820,
+      "sha256": "32387f4ba28f75c75ac5d9bf9ef72f7e08c09289ea8681f9ec392a509f9b1a87"
+    },
+    "tools/record_review.py": {
+      "bytes": 1828,
+      "sha256": "5b5e2419aa9a8046fc2fc4b5d72596feb5c753f36c39cc0784fd5ac2aedeac53"
+    },
+    "tools/release_contract.py": {
+      "bytes": 4752,
+      "sha256": "4baa5cd8ad25c351d4a98889848acf5a0308fdcb3dce83915b5e1f4bf4ebfd86"
+    },
+    "tools/release_quiz.py": {
+      "bytes": 9216,
+      "sha256": "72787d8536510a38d7516aa18443884f50fc06dc5d64c609b1df0aa2adf67db4"
+    },
+    "tools/render_review.py": {
+      "bytes": 2313,
+      "sha256": "8bdd2a1e8a89aac39e090f0d3abdd1f38d0dc374184e73d907bc033d05f58616"
+    },
+    "tools/run_progress.py": {
+      "bytes": 7231,
+      "sha256": "683e38450d6fce7c77f6099ddd01aede1d2ab0d953e30dbfa0f40e16fd9f7a17"
+    },
+    "tools/test_release.py": {
+      "bytes": 16235,
+      "sha256": "7eed7e62d1a8968096897e09ce913ed3af090463141a1b38adcfaba376c4b847"
+    },
+    "tools/test_runtime.cjs": {
+      "bytes": 13625,
+      "sha256": "6f505fe8d68e1c8884bfeb0875a79b34c70f2be94e12762855db48166d10544c"
+    },
+    "tools/test_tools.py": {
+      "bytes": 7231,
+      "sha256": "4486854f34f3ea77946143931d0da24343bac4f36b4b87d1d4fcecfcabfa1ad1"
+    },
+    "tools/validate_bank.py": {
+      "bytes": 11808,
+      "sha256": "39c69396d723d1b9541412b56c6178037ce57a4225a4ce925aaf3a2a52a53b00"
+    },
+    "單字自動命題_RAG_v4.3.1_啟動檢查與正式交付.md": {
+      "bytes": 19817,
+      "sha256": "ad92d73f1ca3499eceeea0003628b4b4c3c09394839f0eac421f2fe569e0daaf"
+    },
+    "單字自動命題_RAG_v4.3_教材涵蓋與效率優化.md": {
+      "bytes": 14640,
+      "sha256": "26fdb9d5696903c20ce632672295036c548c1ebae372ae09b8b13143e435967d"
+    }
+  }
+}

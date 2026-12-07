@@ -1,0 +1,90 @@
+"""Check locked tools/framework before generation; optionally initialize a timed run."""
+import argparse
+import json
+import platform
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from release_contract import ROOT, load_lock, sha256
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + '.tmp')
+    tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8', newline='\n')
+    tmp.replace(path)
+
+
+def check(root=ROOT):
+    errors = []
+    report = {'version': '4.3.1', 'createdAt': datetime.now(timezone.utc).isoformat(),
+              'status': 'blocked', 'errors': errors, 'pythonVersion': platform.python_version(), 'files': {}}
+    try:
+        lock, lock_sha = load_lock(root)
+        report['lockSha256'] = lock_sha
+        try:
+            commit = subprocess.run(['git', '-C', str(root), 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=5)
+            report['sourceCommit'] = commit.stdout.strip() if commit.returncode == 0 else None
+        except (OSError, subprocess.SubprocessError): report['sourceCommit'] = None
+        if sys.version_info < (3, 10): errors.append('Python 3.10+ is required')
+        for name, expected in lock['files'].items():
+            path = (root/name).resolve()
+            if not path.is_relative_to(root.resolve()): raise ValueError('Lock path escapes repository')
+            if not path.is_file(): errors.append(f'Missing required file: {name}'); continue
+            raw = path.read_bytes(); digest = sha256(raw)
+            report['files'][name] = digest
+            if digest != expected['sha256']: errors.append(f'Version/hash mismatch: {name}')
+            if path.suffix == '.py':
+                try: compile(raw.decode('utf-8-sig'), str(path), 'exec')
+                except (SyntaxError, UnicodeError) as exc: errors.append(f'Cannot compile {name}: {exc}')
+        framework = lock['framework']
+        if report['files'].get(framework['path']) != framework['sha256']:
+            errors.append('Specified Framework is unavailable or has changed')
+        try:
+            node = subprocess.run(['node', '--version'], capture_output=True, text=True, timeout=10, check=True)
+            report['nodeVersion'] = node.stdout.strip()
+        except (OSError, subprocess.SubprocessError) as exc: errors.append(f'Node unavailable: {exc}')
+        # Probe imports/CLI without running generation or third-party code.
+        if not errors:
+            for script in ['validate_bank.py', 'release_quiz.py', 'run_progress.py']:
+                try:
+                    subprocess.run([sys.executable, str(root/'tools'/script), '--help'],
+                                   capture_output=True, text=True, timeout=15, check=True)
+                except (OSError, subprocess.SubprocessError) as exc: errors.append(f'Tool cannot execute: {script}: {exc}')
+    except (OSError, ValueError, KeyError, TypeError) as exc: errors.append(f'Cannot load required version: {exc}')
+    report['status'] = 'ready' if not errors else 'blocked'
+    return report
+
+
+def initialize(run_dir, run_id, repair_reason=''):
+    if run_dir.exists(): raise ValueError('Run directory already exists; resume it instead of overwriting its history')
+    report = check()
+    write_json(run_dir/'preflight.json', report)
+    if report['status'] == 'ready':
+        write_json(run_dir/'progress.json', {'schemaVersion': 2, 'runId': run_id, 'createdAt': report['createdAt'],
+            'preflightLockSha256': report['lockSha256'], 'historyMode': 'repair' if repair_reason else 'new',
+            'sourceCommit': report.get('sourceCommit'),
+            'repairReason': repair_reason, 'events': [], 'activeStage': None, 'completedQuestionIds': [],
+            'bankSha256': None, 'totalsSeconds': {s: None for s in ['source','generate','review','revise','export','verify']}})
+    return report
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--run-dir', type=Path); ap.add_argument('--run-id')
+    ap.add_argument('--repair-reason', default=''); ap.add_argument('--output', type=Path)
+    args = ap.parse_args()
+    if args.run_dir and not args.run_id: ap.error('--run-id is required with --run-dir')
+    try:
+        result = initialize(args.run_dir, args.run_id, args.repair_reason) if args.run_dir else check()
+        if args.output: write_json(args.output, result)
+        print(json.dumps({'status': result['status'], 'errors': result['errors'], 'lockSha256': result.get('lockSha256')}, ensure_ascii=False))
+        return 0 if result['status'] == 'ready' else 1
+    except (OSError, ValueError) as exc:
+        ap.exit(1, f'Preflight blocked: {exc}\n')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

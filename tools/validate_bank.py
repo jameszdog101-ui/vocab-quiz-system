@@ -4,6 +4,7 @@ import collections
 import json
 import re
 from pathlib import Path
+from release_contract import review_errors
 
 LEVELS = ['A1', 'A2', 'B1', 'B2']
 STRICT = {'A1': ['A1'], 'A2': ['A2'], 'B1': ['B1'],
@@ -13,7 +14,7 @@ CONTEXT = {'A1-Context': 'A1', 'A2-Context': 'A2', 'B1-Context': 'B1',
 TOKEN = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|[A-Za-z]+(?:['’\-][A-Za-z0-9]+)*")
 
 
-def validate(bank):
+def _validate(bank, require_release=False):
     errors, warnings = [], []
     def check(ok, message):
         if not ok:
@@ -24,7 +25,10 @@ def validate(bank):
     vocab = bank.get('coreVocabulary', [])
     for name, value in [('questions', questions), ('items', items), ('coreVocabulary', vocab)]:
         if not isinstance(value, list) or not value or any(not isinstance(x, dict) for x in value):
-            return {'passed': False, 'errors': [f'{name}: expected nonempty object array'], 'warnings': []}
+            errors.append(f'{name}: expected nonempty object array')
+    if errors: return {'passed': False, 'errors': errors, 'warnings': []}
+    if require_release:
+        check(bank.get('bankSchemaVersion') == '4.3.1', 'formal release requires bankSchemaVersion 4.3.1')
     qids = [q.get('id') for q in questions]
     vids = [v.get('id') for v in vocab]
     iids = [i.get('questionId') for i in items]
@@ -106,6 +110,8 @@ def validate(bank):
         tier = item.get('tier')
         check(type(tier) is int and tier > 0, prefix + 'invalid tier')
         if type(tier) is int: tier_counts[tier] += 1
+        if require_release or bank.get('bankSchemaVersion') == '4.3.1':
+            errors.extend(review_errors(bank, q, item))
     if not settings.get('allowRepeatedTargets', False):
         check(len(set(targets)) == len(targets), 'repeated target IDs without approval')
         # Distinct phrases retain their full expression; do not collapse "do up" into "do".
@@ -142,13 +148,21 @@ def validate(bank):
             'notVerifiedByCode': ['semantic uniqueness', 'CEFR evidence validity', 'context difficulty', 'browser interactions']}
 
 
+def validate(bank, require_release=False):
+    try:
+        return _validate(bank, require_release)
+    except (ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
+        return {'passed': False, 'errors': [f'Malformed bank: {exc}'], 'warnings': []}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('bank', type=Path)
     ap.add_argument('--report', type=Path)
+    ap.add_argument('--release', action='store_true', help='Require v4.3.1 traceable, content-bound reviews')
     args = ap.parse_args()
     try:
-        result = validate(json.loads(args.bank.read_text(encoding='utf-8-sig')))
+        result = validate(json.loads(args.bank.read_text(encoding='utf-8-sig')), require_release=args.release)
     except (ValueError, TypeError, KeyError, AttributeError) as exc:
         result = {'passed': False, 'errors': [f'Malformed bank: {exc}'], 'warnings': []}
     encoded = json.dumps(result, ensure_ascii=False, indent=2)
