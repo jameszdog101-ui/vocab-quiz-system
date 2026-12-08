@@ -37,6 +37,14 @@ def review_fingerprint(bank, question, item):
     return sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
 
 
+def option_checks_valid(checks, answer):
+    return (isinstance(checks, list) and len(checks) == 4 and all(
+        isinstance(check, dict)
+        and check.get('acceptable') is (index == answer)
+        and isinstance(check.get('reason'), str) and check['reason'].strip()
+        for index, check in enumerate(checks)))
+
+
 def review_errors(bank, question, item, verify_hash=True):
     errors = []
     prefix = f'Q{question.get("id")}: '
@@ -60,9 +68,7 @@ def review_errors(bank, question, item, verify_hash=True):
         errors.append(prefix + 'language review is not passed')
     checks = item.get('optionChecks', [])
     answer = question.get('answer')
-    if not (isinstance(checks, list) and len(checks) == 4 and all(isinstance(c, dict) and
-            c.get('acceptable') is (idx == answer) and isinstance(c.get('reason'), str) and c['reason'].strip()
-            for idx, c in enumerate(checks))):
+    if not option_checks_valid(checks, answer):
         errors.append(prefix + 'four specific option judgments are required')
     if bank.get('settings', {}).get('cefrMode', '').endswith('-Context'):
         context = item.get('contextReview', {})

@@ -1,30 +1,34 @@
 """Fault-injection checks for the U26 failure modes; fixtures are not production reviews."""
 import copy
+import csv
 import json
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 from build_quiz import build
-from finalize_bank import finalize
+from finalize_bank import answer_positions, finalize
 from preflight import check, initialize, write_json
 from record_review import record
 from release_contract import ROOT, load_lock, sha256
 from release_quiz import release
 from run_progress import update
-from validate_bank import validate
+from validate_bank import sentence_count, validate
 
 FRAMEWORK = ROOT/'output/v4.3/Voc_System_v2.2_Framework.html'
 
 
-def fixture_bank():
+def fixture_bank(count=4, *, seed=None):
     bank = json.loads((ROOT/'output/v4.3/bank.json').read_text(encoding='utf-8'))
     bank['bankSchemaVersion'] = '4.3.1'
-    for key in ['questions', 'items', 'coreVocabulary']: bank[key] = bank[key][:4]
-    bank['settings'].update(questionCount=4, tierSizes=[4])
-    quotes = ['cannot close the shirt', 'the front stays closed', 'more room for your neck', 'the word START']
+    for key in ['questions', 'items', 'coreVocabulary']: bank[key] = bank[key][:count]
+    bank['settings'].update(questionCount=count, tierSizes=[count])
+    quotes = ['cannot close the shirt', 'the front stays closed', 'more room for your neck',
+              'the word START', 'close its front', 'some of my own money from the bank']
     for q, item, quote in zip(bank['questions'], bank['items'], quotes):
         item['tier'] = 1
         start = q['text'].index(quote)
@@ -32,14 +36,17 @@ def fixture_bank():
         item['decisiveClue'] = quote; item['clueInference'] = ''
         item['contextReview'] = {'nonTargetWords': 'Unit-test fixture copied from existing A2 review; not a new production judgment.',
                                  'grammar': item['grammarReview'], 'inference': 'Direct clue in fixture.', 'exceptions': []}
-    return record(bank, [1,2,3,4], 'unit-test fixture only')
+    if seed is not None:
+        bank = finalize(bank, seed)
+        bank['settings']['answerPositionPlan'] = [q['answer'] for q in bank['questions']]
+    return record(bank, list(range(1, count + 1)), 'unit-test fixture only')
 
 
 def prepare_run(directory, bank=None, repair=True):
     run = Path(directory)/'run'
     ready = initialize(run, 'fixture', 'existing draft; historical timing unavailable' if repair else '')
     if ready['status'] != 'ready': raise ValueError(ready['errors'])
-    bank = bank or fixture_bank()
+    bank = bank or fixture_bank(seed=None if repair else 'new-fixture')
     path = run/'bank.json'; write_json(path, bank)
     if not repair:
         update(run/'progress.json', 'start', stage='source')
@@ -193,13 +200,168 @@ class ReleaseTests(unittest.TestCase):
     def test_draft_generation_can_be_checkpointed_without_fake_passed(self):
         with tempfile.TemporaryDirectory() as directory:
             run = Path(directory)/'run'; initialize(run, 'new')
-            bank = fixture_bank()
+            bank = fixture_bank(seed='draft-fixture')
             for item in bank['items']: item['reviewStatus'] = 'draft'; item['contextReviewStatus'] = 'pending'
             path = run/'bank.json'; write_json(path, bank)
             update(run/'progress.json','start',stage='generate')
             progress = update(run/'progress.json','end',stage='generate',bank=path,ids=[1,2,3,4])
             self.assertEqual(progress['completedQuestionIds'], [])
             self.assertEqual(progress['pendingQuestionIds'], [1,2,3,4])
+            self.assertEqual((run/progress['snapshotPath']).read_bytes(), path.read_bytes())
+
+    def test_partial_draft_checks_structure_and_uses_whole_bank_answer_plan(self):
+        bank = fixture_bank()
+        plan = answer_positions(139, 'new-run')
+        self.assertEqual(sorted(plan.count(i) for i in range(4)), [34, 35, 35, 35])
+        self.assertFalse(any(a == b == c for a, b, c in zip(plan, plan[1:], plan[2:])))
+        positions = [q['answer'] for q in bank['questions']]
+        bank['settings']['answerPositionPlan'] = positions
+        bank['questions'] = bank['questions'][:2]
+        bank['items'] = bank['items'][:2]
+        bank['questions'][0].pop('translation')
+        bank['items'][0]['reviewStatus'] = 'pending'
+        self.assertTrue(validate(bank, draft=True)['passed'])
+        self.assertFalse(validate(bank, require_release=True)['passed'])
+        positions[0], positions[2] = positions[2], positions[0]
+        group = validate(bank, draft=True)['errorSummary'][0]
+        self.assertEqual(group['message'], 'answer position differs from plan')
+        self.assertEqual(group['questionIds'], [1])
+
+    def test_sentence_titles_and_real_sentence_boundaries(self):
+        self.assertEqual(sentence_count('Many people regard Dr. Lee highly.'), 1)
+        self.assertEqual(sentence_count('Many people regard Dr. Lee highly. He helps children.'), 2)
+        self.assertEqual(sentence_count('She asked, "Ready?" They waited.'), 2)
+
+    def test_context_report_separates_missing_level_from_exceeding_it(self):
+        bank = fixture_bank()
+        bank['items'][0].pop('contextCefr')
+        bank['items'][1]['contextCefr'] = 'B1'
+        group = {row['message']: row['questionIds'] for row in validate(bank)['errorSummary']}
+        self.assertEqual(group['context level missing'], [1])
+        self.assertEqual(group['context level exceeds ceiling'], [2])
+
+    def test_tsv_patch_previews_and_rejects_loss_without_touching_the_bank(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'bank.json'
+            bank = fixture_bank()
+            write_json(path, bank)
+            original = path.read_bytes()
+            tsv = path.with_suffix('.tsv')
+            output = path.with_name('candidate.json')
+            cli = [sys.executable, str(ROOT/'tools/apply_question_patch.py'), str(path), str(tsv)]
+            with tsv.open('w', encoding='utf-8', newline='') as stream:
+                writer = csv.writer(stream, delimiter='\t')
+                writer.writerow(['questionId', 'optionChecks'])
+                writer.writerow([1, json.dumps(bank['items'][0]['optionChecks'][:1])])
+            rejected = subprocess.run([*cli, '--output', str(output)], capture_output=True)
+            self.assertEqual(rejected.returncode, 1, rejected.stderr)
+            self.assertEqual(json.loads(rejected.stdout)['errorSummary'][0]['questionIds'], [1])
+            self.assertEqual(path.read_bytes(), original)
+            self.assertFalse(output.exists())
+            tsv.write_text('questionId\ttext\n1\t' + bank['questions'][0]['text'].replace('.', '!') + '\n',
+                           encoding='utf-8')
+            preview = subprocess.run(cli, capture_output=True, check=True)
+            self.assertEqual([row['questionId'] for row in json.loads(preview.stdout)['changes']], [1])
+            self.assertFalse(output.exists())
+            written = subprocess.run([*cli, '--output', str(output)], capture_output=True)
+            self.assertEqual(written.returncode, 0, written.stderr)
+            self.assertEqual(path.read_bytes(), original)
+            candidate = json.loads(output.read_bytes())
+            self.assertEqual(candidate['items'][1:], bank['items'][1:])
+            self.assertEqual(candidate['items'][0]['reviewStatus'], 'pending')
+            self.assertNotIn('reviewReceipt', candidate['items'][0])
+            self.assertNotIn('clueSpans', candidate['items'][0])
+            self.assertEqual(len(candidate['items'][0]['optionChecks']), 4)
+            existing = output.read_bytes()
+            self.assertEqual(subprocess.run([*cli, '--output', str(output)], capture_output=True).returncode, 1)
+            self.assertEqual(output.read_bytes(), existing)
+
+    def test_missing_generation_ids_and_broken_drafts_leave_progress_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)/'run'; initialize(run, 'new')
+            path = run/'bank.json'; progress = run/'progress.json'
+            bank = fixture_bank()
+            write_json(path, bank)
+            update(progress, 'start', stage='generate')
+            original = progress.read_bytes()
+            with self.assertRaisesRegex(ValueError, 'requires settings.answerPositionPlan'):
+                update(progress, 'end', bank=path, ids=[1,2,3,4])
+            bank['settings']['answerPositionPlan'] = [q['answer'] for q in bank['questions']]
+            write_json(path, bank)
+            with self.assertRaisesRegex(ValueError, 'lack batch timing IDs'):
+                update(progress, 'end', bank=path, ids=[2,3,4])
+            bank['items'][0]['optionChecks'] = bank['items'][0]['optionChecks'][:1]
+            write_json(path, bank)
+            with self.assertRaisesRegex(ValueError, 'Q1: four specific option judgments'):
+                update(progress, 'end', bank=path, ids=[1,2,3,4])
+            self.assertEqual(progress.read_bytes(), original)
+            self.assertFalse((run/'snapshots').exists())
+
+    def test_six_question_pilot_generates_and_reviews_two_batches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)/'run'; initialize(run, 'new')
+            path = run/'bank.json'; progress = run/'progress.json'
+            final = fixture_bank(6, seed='six-question-pilot')
+            update(progress, 'start', stage='source')
+            update(progress, 'end', stage='source')
+            working = copy.deepcopy(final)
+            working.update(questions=[], items=[])
+            for start, end in [(0, 3), (3, 6)]:
+                ids = list(range(start + 1, end + 1))
+                update(progress, 'start', stage='generate')
+                batch = copy.deepcopy(final['items'][start:end])
+                for item in batch:
+                    item.update(reviewStatus='pending', contextReviewStatus='pending')
+                    item.pop('reviewReceipt')
+                    item.pop('reviewContentSha256')
+                working['items'].extend(batch)
+                working['questions'].extend(copy.deepcopy(final['questions'][start:end]))
+                write_json(path, working)
+                update(progress, 'end', bank=path, ids=ids)
+                update(progress, 'start', stage='review')
+                for item in working['items'][start:end]:
+                    item.update(reviewStatus='passed', contextReviewStatus='passed')
+                working = record(finalize(working, ids=ids), ids, 'pilot fixture')
+                write_json(path, working)
+                checkpoint = update(progress, 'end', bank=path, ids=ids)
+                self.assertEqual(checkpoint['completedQuestionIds'], list(range(1, end + 1)))
+            result = release(path, FRAMEWORK, run/'quiz', progress, unverified_reason='pilot fixture')
+            self.assertEqual(result['state'], 'released', result['errors'])
+            self.assertTrue(result['validation']['passed'])
+
+    def test_resume_keeps_reviewed_questions_and_requires_current_review_timing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)/'run'; initialize(run, 'repair', 'existing bank')
+            path = run/'bank.json'; progress = run/'progress.json'
+            bank = fixture_bank()
+            write_json(path, bank)
+            update(progress, 'start', stage='review')
+            saved = update(progress, 'end', bank=path, ids=[1,2])
+            self.assertEqual(saved['completedQuestionIds'], [1,2])
+            self.assertEqual(saved['pendingQuestionIds'], [3,4])
+            first_snapshot = (run/saved['snapshotPath']).read_bytes()
+            update(progress, 'start', stage='review')
+            update(progress, 'abort', reason='crash discovered on restart', unknown_duration=True)
+            resumed = update(progress, 'checkpoint', bank=path)
+            self.assertEqual(resumed['completedQuestionIds'], [1,2])
+            self.assertIsNone(resumed['events'][-1]['elapsedSeconds'])
+            self.assertIsNone(resumed['events'][-1]['endedAt'])
+            self.assertIsNone(resumed['abortedSeconds']['review'])
+            update(progress, 'start', stage='review')
+            update(progress, 'end', bank=path, ids=[3,4])
+
+            bank['questions'][0]['summary'] += ' Changed.'
+            write_json(path, record(bank, [1], 'fixture rereview'))
+            update(progress, 'checkpoint', bank=path, ids=[1], reason='reword explanation')
+            blocked = release(path, FRAMEWORK, run/'quiz', progress, unverified_reason='fixture')
+            self.assertEqual(blocked['state'], 'blocked')
+            self.assertIn('Missing timed review coverage for questions [1]', str(blocked['errors']))
+            update(progress, 'start', stage='revise')
+            final = update(progress, 'end', bank=path, ids=[1])
+            self.assertEqual(final['completedQuestionIds'], [1,2,3,4])
+            self.assertEqual((run/saved['snapshotPath']).read_bytes(), first_snapshot)
+            self.assertEqual(release(path, FRAMEWORK, run/'quiz', progress,
+                                     unverified_reason='fixture')['state'], 'released')
 
     def test_stale_preflight_and_missing_browser_disclosure_block(self):
         with tempfile.TemporaryDirectory() as directory:

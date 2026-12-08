@@ -29,9 +29,35 @@ GitHub 檔案同步與 ChatGPT 專案指令分開管理；仍需在 ChatGPT 專�
 Python 3.10 以上工具僅用標準函式庫，語法檢查與邏輯測試另用 Node.js，無需安裝 npm 套件。先確認工具可執行，再開始命題：
 
 ```powershell
+python tools/preflight.py --run-dir runs/new-unit --run-id new-unit
+python tools/finalize_bank.py --plan 139 --seed new-unit
+# 將 answerPositionPlan 存入 bank.json 的 settings。按 Q1 起算，值 0～3 對應 A～D。
+python tools/run_progress.py runs/new-unit/progress.json start --stage source
+# 實際取得、鎖定並盤點來源後才結束來源階段。
+python tools/run_progress.py runs/new-unit/progress.json end --stage source
+python tools/run_progress.py runs/new-unit/progress.json start --stage generate
+# 本批草稿完成後，end 驗證結構並保存通過的題庫快照。
+python tools/run_progress.py runs/new-unit/progress.json end --stage generate --bank bank.json --ids 1 2 3
+```
+
+先試做 5–10 題。草稿可單獨用 `python tools/validate_bank.py bank.json --draft` 檢查。成功結束批次後，`progress.json` 的 `snapshotPath` 指向最近的題庫快照。續跑時用 `checkpoint --bank bank.json` 列出完成與待審題號。若中斷時點未知，用 `abort --reason "實際原因" --unknown-duration` 留存事件。報表分列完成與已知中止耗時。
+
+### 接續既有題庫
+
+工具鎖更新後，從有效題庫或快照開新的修復 run，保留舊計時檔。TSV 修補使用 UTF-8，必填 `questionId`，可更新 `text`、`options`、`answer`、`optionChecks`、`translation`、`point`、`summary`。`options`、`answer`、`optionChecks` 使用 JSON。空白儲存格不更新。修改選項或答案時一併提供四筆判斷。
+
+```powershell
+python tools/apply_question_patch.py bank.json changes.tsv
+python tools/apply_question_patch.py bank.json changes.tsv --output bank-patched.json
+```
+
+先檢查預覽回報的題號與欄位，再指定新輸出路徑。驗證通過後，將新副本用作工作題庫。題目改動後，該題會回到待審。
+
+```powershell
 python tools/preflight.py --run-dir runs/ivy-u26-repair --run-id ivy-u26-repair --repair-reason "接續已核准草稿，舊計時未知"
 python tools/run_progress.py runs/ivy-u26-repair/progress.json start --stage review
-# 實際完成本批四項審查、語境、完整詳解與原文線索後，記錄本批審查（不代填 passed）：
+# 完成本批審查、詳解與原文線索後，衍生本批完整句、字數和選項解析，再記錄審查。
+python tools/finalize_bank.py bank.json bank.json --ids 1 2 3
 python tools/record_review.py bank.json --ids 1 2 3 --reviewer "實際審查者"
 python tools/run_progress.py runs/ivy-u26-repair/progress.json end --stage review --bank bank.json --ids 1 2 3
 # 逐批完成全部題號後，正式交付至全新目錄；有真實瀏覽器報告時改用 --browser-report：
@@ -50,7 +76,7 @@ node tools/test_runtime.cjs
 
 Framework 是待填題庫的範本，直接開啟空範本會顯示題庫未填提示。請開啟已建置的 Ivy HTML 試用。
 
-新卷先以同一主題庫完成題幹、選項與逐項語言審查，再展開詳解；用 `finalize_bank.py` 衍生完整句、字數與平衡答位，`lexical_cache.py` 無損共用查表證據，`run_progress.py` 記錄各階段耗時及續跑進度。修改題目後先將相應審查狀態改為 pending／rewrite，重審後才恢復 passed。
+新卷先以同一主題庫完成題幹、選項與逐項語言審查，再展開詳解。用 `lexical_cache.py` 無損共用查表證據。手動修改題目後先將相應審查狀態改為 pending／rewrite，在新的 review 或 revise 事件中完成審查並記錄原因。正式驗證 JSON 同時保留分類摘要及逐筆明細。
 
 ## 驗收狀態
 

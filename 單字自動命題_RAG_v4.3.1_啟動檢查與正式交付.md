@@ -58,8 +58,8 @@ A1／A2／B1 的正解實際義項 100% 為本級；Pre-A2 為 A1＋A2、Pre-B1 
 
 建立唯一主題庫 `bank.json`，不要在多份藍圖、詳解、審查檔各寫相同內容。
 
-1. 排定穩定題號、Tier、目標義項 ID、涵蓋項目及線索構想。
-2. 第一稿只寫題幹、四選項、正解、決定性線索及逐項代入的簡短理由。先檢查空格、選項、詞形、字數、來源與語境，再審唯一答案。
+1. 排定穩定題號、Tier、目標義項 ID、涵蓋項目及線索構想。用 `python tools/finalize_bank.py --plan 題數 --seed 本次測驗ID` 產生 `answerPositionPlan` 並存入 `settings`，Q1 起依陣列索引使用 0～3 的答位。
+2. 先試做 5–10 題。每批第一稿先寫題幹、四選項、正解、原文線索及逐項理由。結束生成批次時檢查空格、選項、判斷、字數、句數、來源及答位，再審語境與唯一答案。
 3. 每題均將四項完整代入，核對文法、搭配、語意與英文線索。多解就改寫。近義詞、難以排除的選項、非目標難字及曾修改題優先第二次審查，不把抽查冒充全題審查。
 4. 通過後才展開翻譯、考點、四項中文詞義與正誤原因、唯一答案總結。完整句、字數及統計由程式生成；`notes` 與 `optionChecks.reason` 同源。
 5. 每批落盤，從完成位置續跑。改題只重審受影響題目，更新其版本與理由，再重算全卷統計。完成狀態以目前版本為準，不能沿用修改前的審查通過標記。
@@ -70,7 +70,7 @@ A1／A2／B1 的正解實際義項 100% 為本級；Pre-A2 為 A1＋A2、Pre-B1 
 
 全卷 A/B/C/D 數差最多 1，不連續三題同答位；避免 ABCD 固定循環，新卷用可重現種子產生平衡隨機答位並保存種子。重排時 `options/notes/optionChecks/answer` 同步。已核定題庫僅改介面時可保留原答位並記警告，學生端仍洗牌。
 
-完成審查後可用 `python tools/finalize_bank.py 草稿題庫.json 定稿題庫.json --seed 本次測驗ID` 由四項理由產生 notes、完整句與字數並同步平衡答位。不需重排既有核定題庫時省略 seed。工具不自動填入審查通過，也不自動生成語言判斷。
+完成審查後，用 `python tools/finalize_bank.py bank.json bank.json --ids 1 2 3` 由四項理由產生本批 notes、完整句與字數，再記錄該批審查。既有未規劃答位的題庫如需重排，在正式審查入檔前對全卷使用 `--seed`，同步重排選項與解析。
 
 涵蓋率是實際答案／題幹／選項核心詞條聯集÷N，至少 75%，自然可達時以 100% 為目標；與全部目標都作正解分開報告。不重複目標 lemma，完整片語保留整體；重複須有教師核准理由。
 
@@ -91,6 +91,10 @@ A1／A2／B1 的正解實際義項 100% 為本級；Pre-A2 為 A1＋A2、Pre-B1 
 `python tools/lexical_cache.py compact 原題庫.json 精簡題庫.json` 無損去除重複查表證據，`expand` 可還原；不改變來源或把估計改成已核實。快取查表按拼字／詞形，義項快取按詞條＋詞性＋詞義／搭配＋來源版本。相同拼字不保證相同義項。
 
 ## 7. P4：驗證與草稿
+
+草稿檢查可獨立執行 `python tools/validate_bank.py bank.json --draft`，接受未完成全卷及待審狀態，逐題檢查現有草稿結構。正式驗證仍核對完整題庫和審查證據。報告的 `errorSummary` 按問題列出涉及的題號，`errors` 保留完整明細。
+
+既有草稿只透過 `tools/apply_question_patch.py bank.json changes.tsv` 預覽 TSV 修補。核對題號及欄位後再加 `--output 新題庫.json`，驗證成功才寫新檔。欄位格式見 README。四筆判斷缺失會在這一步被攔截。
 
 使用 `python tools/validate_bank.py bank.json --release --report validation.json`。支援六種嚴格模式與 A1／A2／B1／B2-Context，並相容舊 Pre-A2-Context。檢查題數、ID、完整句、選項與詳解對應、詞數、句數初篩、答位、Tier、覆蓋、目標來源與審查紀錄；嚴格模式另驗已記錄級別配額，語境模式不要求跨級目標符合配額。
 
@@ -130,7 +134,7 @@ python tools/run_progress.py progress.json end --stage generate --bank bank.json
 python tools/run_progress.py progress.json checkpoint --bank bank.json
 ```
 
-中斷以 `abort --reason` 記原因，再開新事件；若程序意外中止，續跑先結束舊事件為 aborted，不能把整段離線等待列正常工作時間。修訂原因記多解／語境難字／詞形搭配／線索不足／字數／解析不同步／其他，附前後版本與受影響題號。
+中斷以 `abort --reason` 記原因，再開新事件。意外中止且時間未知時加 `--unknown-duration`，保留未知起訖資訊。完成與中止耗時分列。批次成功後可由 `snapshotPath` 找到題庫快照，並用 checkpoint 核對待審；修訂原因附前後版本與受影響題號。
 
 聊天只顯示已完成／總題數、當前階段、修改題數及阻礙，詳細紀錄落盤。舊紀錄沒有計時就寫未知，不從來源修改時間推算出題時間。下一輪建立基準，之後比較每題耗時、返工率、查表快取命中率與總交付時間，不事先保證節省百分比。
 
@@ -172,7 +176,7 @@ python tools/record_review.py bank.json --ids 1 2 3 --reviewer "填實際審查�
 
 ### 10.3 每批即時記錄，不事後補造秒數
 
-使用 preflight 建立的同一份 progress.json，在 generate／review／revise 等階段實際開始前 start，完成後 end 並列本批題號。草稿可保存；新 schema 的生成批次不要求先通過語言審查。
+使用 preflight 建立的同一份 progress.json，在 generate／review／revise 等階段實際開始前 start，完成後用 end 附題庫與本批題號。生成與審查批次須通過各階段檢查才更新 checkpoint。審查計時與當時的逐題內容指紋綁定。
 
 ```powershell
 python tools/run_progress.py runs/ivy-u26-repair/progress.json start --stage review

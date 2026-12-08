@@ -10,13 +10,13 @@
 
 4. 首次設定表帶入可編輯名稱（教材＋單元，不自動加 ALCAS）、題數、模式、句長、句數、Tier 與審核方式；只問缺項或衝突。題數依去重後可命題容量重算，預設全部目標；未核准重複或拆分就不列超容量選項。選少量題時列未測項目。
 
-5. 同一 bank.json 使用 bankSchemaVersion:"4.3.1"，保留 settings、examConfig、coreVocabulary、items、questions。先產生題幹、四選項、正解、線索與逐項簡短理由；逐題完成唯一答案及語境審查後才展開完整詳解。精簡只改教師呈現方式，不省略四項理由、中文句譯或學生五段詳解。每題實際代入四選項，近義詞、多解風險及修改題加強複審。
+5. 同一 bank.json 使用 bankSchemaVersion:"4.3.1"，保留 settings、examConfig、coreVocabulary、items、questions。新卷用 tools/finalize_bank.py --plan 題數 --seed 本次ID，把 answerPositionPlan 存入 settings，Q1 起依序使用 0～3 的預定答位。先試做 5–10 題或更小單元的全卷。每批先產生題幹、四選項、正解、線索與逐項簡短理由，通過草稿檢查再逐題代入、審唯一答案及語境，最後展開完整詳解。精簡只改教師呈現，保留四項理由、中文句譯與學生五段詳解。近義詞、多解風險及修改題加強複審。
 
 6. 線索先填原文 clueQuotes，由 finalize_bank.py 自動產生 clueSpans 字元位置與 decisiveClue，避免手算；允許多段，重複片段才明確指定位置。推論或改述放 clueInference，不冒充原句。contextReview 分別記非目標字、文法、推論及必要例外；共用字表與義項證據快取，不重複查同一筆資料。
 
-7. 審查、修訂、詳解及答位定稿後，才用 tools/record_review.py 明確指定已審題號與審查者，記錄綁定目前內容的雜湊。不得補造理由、代填 passed 或把雜湊當語意正確證明。題目、選項、詳解、設定、來源或審查內容改動後，只重審受影響項目並重新記錄，再重算全卷。
+7. 審查與詳解完成後，用 tools/finalize_bank.py 的 --ids 衍生本批完整句、字數及解析，再用 tools/record_review.py 指定已審題號與審查者，記錄綁定目前內容。不得補造理由、代填 passed 或把雜湊當語意正確證明。題目、設定或來源有變更時，在新的 review／revise 事件中重審受影響題目並重新記錄。
 
-8. 每批實際開始前用 tools/run_progress.py start，完成後 end，保存本批題號、checkpoint 及修訂原因。正常新命題須記來源、生成與審查；修復模式明列原因，舊計時缺失保持 null，只從修復開始記錄。已審題目改動後重新確認必須填 --reason，保存前後雜湊與原因。不要事後由檔案時間補造秒數。聊天只回報完成數、當前階段、修改數及阻礙。
+8. 每批開始前用 tools/run_progress.py start，完成後用 end --bank 題庫 --ids 本批題號。生成批結束即檢查草稿結構，成功保存快照。用 TSV 修補時先用 tools/apply_question_patch.py 預覽題號與欄位，通過後以 --output 寫入新檔。續跑用 checkpoint --bank 核對待審；中斷時間未知用 abort --unknown-duration --reason。已審題修改後填 --reason，保留前後雜湊。新命題記來源、生成與審查；修復歷史缺時保留 null。聊天只回報完成數、當前階段、修改數及阻礙。
 
 9. 正式 HTML 只用 tools/release_quiz.py；舊 build_quiz.py 已轉接同一套檢查。必須通過啟動版本檢查、完整題庫／詳解、四項與語境審查紀錄、線索追溯、內容雜湊、批次計時、指定 Framework 2.2 指紋及資料／語法驗證。未過只保存草稿與 blocked 報告，不自行製作替代正式 HTML；輸出至新的 release 目錄，不覆寫舊成品。快速交付或直接整合不免除這些檢查，不重問已核准事項。
 

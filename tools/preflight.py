@@ -1,20 +1,38 @@
 """Check locked tools/framework before generation; optionally initialize a timed run."""
 import argparse
 import json
+import os
 import platform
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 from release_contract import ROOT, load_lock, sha256
 
 
-def write_json(path, value):
+def write_bytes_atomic(path, content, *, overwrite=True):
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + '.tmp')
-    tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8', newline='\n')
-    tmp.replace(path)
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix='.tmp-', delete=False) as stream:
+            tmp = Path(stream.name)
+            stream.write(content)
+        if overwrite:
+            tmp.replace(path)
+        elif os.name == 'nt':
+            tmp.rename(path)
+        else:
+            os.link(tmp, path)
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
+
+
+def write_json(path, value, *, overwrite=True):
+    content = json.dumps(value, ensure_ascii=False, indent=2).encode('utf-8')
+    write_bytes_atomic(path, content, overwrite=overwrite)
 
 
 def check(root=ROOT):
@@ -48,7 +66,7 @@ def check(root=ROOT):
         except (OSError, subprocess.SubprocessError) as exc: errors.append(f'Node unavailable: {exc}')
         # Probe imports/CLI without running generation or third-party code.
         if not errors:
-            for script in ['validate_bank.py', 'release_quiz.py', 'run_progress.py']:
+            for script in ['validate_bank.py', 'finalize_bank.py', 'apply_question_patch.py', 'release_quiz.py', 'run_progress.py']:
                 try:
                     subprocess.run([sys.executable, str(root/'tools'/script), '--help'],
                                    capture_output=True, text=True, timeout=15, check=True)

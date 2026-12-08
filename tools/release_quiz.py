@@ -1,6 +1,7 @@
 """Only CLI for formal quiz output: preflight, reviews, timing, build and verification."""
 import argparse
 import json
+import math
 import os
 import subprocess
 import tempfile
@@ -23,6 +24,8 @@ def timing_errors(progress, bank, bank_sha):
         errors.append('Checkpoint contains pending, stale or missing question reviews')
     events = progress.get('events', [])
     if progress.get('historyMode') != 'repair':
+        if bank['settings'].get('answerPositionPlan') is None:
+            errors.append('New generation is missing the planned answer positions')
         source_events = [e for e in events if e.get('stage') == 'source' and e.get('status') == 'completed']
         if not any(e.get('startedAt') and e.get('endedAt') and isinstance(e.get('elapsedSeconds'), (int,float)) and e['elapsedSeconds'] >= 0 for e in source_events):
             errors.append('Missing timed source stage for new generation')
@@ -30,9 +33,17 @@ def timing_errors(progress, bank, bank_sha):
         covered = set()
         for event in events:
             if event.get('stage') in ([stage, 'revise'] if stage == 'review' else [stage]) and event.get('status') == 'completed':
-                if not event.get('startedAt') or not event.get('endedAt') or not isinstance(event.get('elapsedSeconds'), (int, float)) or event['elapsedSeconds'] < 0:
+                seconds = event.get('elapsedSeconds')
+                if (not event.get('startedAt') or not event.get('endedAt') or type(seconds) not in (int, float)
+                        or not math.isfinite(seconds) or seconds < 0):
                     errors.append(f'Invalid timing for {stage}'); continue
-                covered.update(event.get('questionIds', []))
+                event_ids = event.get('questionIds', [])
+                event_hashes = event.get('questionHashes')
+                if stage == 'review' and event_hashes is not None:
+                    current = progress.get('questionHashes', {})
+                    event_ids = [qid for qid in event_ids
+                                 if str(qid) in event_hashes and event_hashes[str(qid)] == current.get(str(qid))]
+                covered.update(event_ids)
         if not ids <= covered: errors.append(f'Missing timed {stage} coverage for questions {sorted(ids-covered)}')
     if progress.get('historyMode') == 'repair' and not progress.get('repairReason'):
         errors.append('Repair mode requires an explicit reason; do not invent historical times')
@@ -70,7 +81,8 @@ def release(bank_path, framework_path, destination, progress_path, browser_path=
         raw = bank_path.read_bytes(); bank = json.loads(raw.decode('utf-8-sig'))
         validation = validate(bank, require_release=True)
         report['validation'] = validation
-        if not validation['passed']: raise ValueError('; '.join(validation['errors']))
+        if not validation['passed']:
+            raise ValueError(f"Bank validation failed: {len(validation['errors'])} checks failed. See validation.errorSummary and validation.errors.")
         # Recompute fingerprints/invalidations before considering the checkpoint complete.
         progress = update(progress_path, 'checkpoint', bank=bank_path)
         failures = timing_errors(progress, bank, sha256(raw))
