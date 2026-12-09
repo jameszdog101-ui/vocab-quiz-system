@@ -3,7 +3,7 @@
   "framework": {
     "version": "2.2.1",
     "path": "output/v4.3/Voc_System_v2.2_Framework.html",
-    "sha256": "40bd8ba0044d64452fe144f6a33c0e96695f6d1e26bd07b850c8a97a28278cf9"
+    "sha256": "05c4858dcb80e64dc031e78dab2474a8f6912cbf27289b39aac28b65024428bc"
   },
   "files": {
     "START_HERE.md": {
@@ -19,7 +19,7 @@
       "sha256": "f2124ebbff35112b0176c6863deb08d1159b111681faede639bcdc907c8e71c0"
     },
     "output/v4.3/Voc_System_v2.2_Framework.html": {
-      "sha256": "40bd8ba0044d64452fe144f6a33c0e96695f6d1e26bd07b850c8a97a28278cf9"
+      "sha256": "05c4858dcb80e64dc031e78dab2474a8f6912cbf27289b39aac28b65024428bc"
     },
     "tools/build_quiz.py": {
       "sha256": "1c4202c0f30b103b6a4e11f5c25bc78ebf6608f9180b940d49bbacffcbaa6d89"
