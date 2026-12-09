@@ -7,7 +7,9 @@ import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from finalize_bank import finalize
 from preflight import write_bytes_atomic, write_json
+from record_review import record
 from release_contract import load_lock, review_fingerprint, review_errors, sha256
 from validate_bank import validate
 
@@ -32,12 +34,13 @@ def progress_lock(path):
         yield
 
 
-def update(path, action, stage=None, bank=None, ids=None, reason='', run_id=None, unknown_duration=False):
+def update(path, action, stage=None, bank=None, ids=None, reason='', run_id=None,
+           unknown_duration=False, *, reviewer=None, next_stage=None):
     with progress_lock(path):
-        return _update(path, action, stage, bank, ids, reason, run_id, unknown_duration)
+        return _update(path, action, stage, bank, ids, reason, run_id, unknown_duration, reviewer, next_stage)
 
 
-def _update(path, action, stage, bank, ids, reason, run_id, unknown_duration):
+def _update(path, action, stage, bank, ids, reason, run_id, unknown_duration, reviewer, next_stage):
     data = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {
         'schemaVersion': 1, 'runId': run_id or now(), 'createdAt': now(),
         'events': [], 'activeStage': None, 'completedQuestionIds': [], 'bankSha256': None}
@@ -45,6 +48,13 @@ def _update(path, action, stage, bank, ids, reason, run_id, unknown_duration):
         raise ValueError('runId mismatch; use a separate checkpoint file for a new run')
     ending_stage = data.get('activeStage', {}).get('stage') if data.get('activeStage') else None
     tracked = data.get('schemaVersion') == 2
+    if reviewer is not None and (
+        not tracked or action != 'end' or ending_stage not in ('review', 'revise')
+        or not bank or not ids or not reviewer.strip()
+    ):
+        raise ValueError('A reviewer requires a tracked review or revise to end, with bank and explicit question IDs')
+    if next_stage is not None and (not tracked or action != 'end' or next_stage not in STAGES):
+        raise ValueError('A next stage requires ending a tracked stage and naming a valid next stage')
     if unknown_duration and action != 'abort':
         raise ValueError('Unknown duration applies only to an interrupted stage')
     if tracked:
@@ -76,8 +86,9 @@ def _update(path, action, stage, bank, ids, reason, run_id, unknown_duration):
     elif action != 'checkpoint':
         raise ValueError('Unknown action')
     if bank:
-        payload = bank.read_bytes()
-        source = json.loads(payload.decode('utf-8-sig'))
+        original_payload = bank.read_bytes()
+        source = json.loads(original_payload.decode('utf-8-sig'))
+        payload = original_payload
         qids = {q['id'] for q in source['questions']}
         passed = {i['questionId'] for i in source['items'] if i.get('reviewStatus') == 'passed'}
         if source.get('settings', {}).get('cefrMode', '').endswith('-Context'):
@@ -98,6 +109,9 @@ def _update(path, action, stage, bank, ids, reason, run_id, unknown_duration):
                            for qid in event['questionIds']}
                 if qids - covered:
                     raise ValueError(f'Generated questions lack batch timing IDs: {sorted(qids - covered)}')
+        if reviewer is not None:
+            source = record(finalize(source, ids=ids), ids, reviewer)
+            payload = json.dumps(source, ensure_ascii=False, indent=2).encode('utf-8')
         if tracked and is_review_confirmation and ids:
             report = validate(source, require_release=True, question_ids=ids)
             if not report['passed']:
@@ -144,6 +158,7 @@ def _update(path, action, stage, bank, ids, reason, run_id, unknown_duration):
         data['bankSha256'] = sha256(payload)
         data['completedQuestionIds'] = sorted((qids & passed) - invalidated)
         data['pendingQuestionIds'] = sorted((qids - passed) | invalidated)
+        data['plannedQuestionCount'] = source.get('settings', {}).get('questionCount')
         data['sourceVersions'] = source.get('sources', {})
         if tracked and (batch_end or (action == 'checkpoint' and ids)):
             snapshot = path.parent / 'snapshots' / f"{data['bankSha256']}.json"
@@ -158,8 +173,21 @@ def _update(path, action, stage, bank, ids, reason, run_id, unknown_duration):
             if event['status'] == status and event['elapsedSeconds'] is not None:
                 times[event['stage']].append(event['elapsedSeconds'])
         data[key] = {stage: round(sum(seconds), 3) if seconds else None for stage, seconds in times.items()}
+    if next_stage is not None:
+        data['activeStage'] = {'stage': next_stage, 'startedAt': now(), 'startedEpoch': time.time()}
     data['updatedAt'] = now()
-    write_json(path, data)
+    if reviewer is not None:
+        if bank.read_bytes() != original_payload:
+            raise ValueError('Bank changed while the review was being finalized')
+        write_bytes_atomic(bank, payload)
+        try:
+            write_json(path, data)
+        except OSError:
+            if bank.read_bytes() == payload:
+                write_bytes_atomic(bank, original_payload)
+            raise
+    else:
+        write_json(path, data)
     return data
 
 
@@ -173,12 +201,23 @@ if __name__ == '__main__':
     ap.add_argument('--reason', default='')
     ap.add_argument('--run-id')
     ap.add_argument('--unknown-duration', action='store_true', help='Abort an interrupted stage with an unknown end time')
+    ap.add_argument('--reviewer', help='Finalize and record an explicitly reviewed batch before ending review or revise')
+    ap.add_argument('--next-stage', choices=STAGES, help='After a successful end, immediately start the named stage')
+    ap.add_argument('--brief', action='store_true', help='Omit repeated question ID lists and timing details')
     args = ap.parse_args()
     try:
         data = update(args.path, args.action, args.stage, args.bank, args.ids, args.reason,
-                      args.run_id, args.unknown_duration)
+                      args.run_id, args.unknown_duration, reviewer=args.reviewer, next_stage=args.next_stage)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         ap.exit(1, f'Progress unchanged: {exc}\n')
-    keys = ('runId', 'activeStage', 'completedQuestionIds', 'pendingQuestionIds',
-            'snapshotPath', 'totalsSeconds', 'abortedSeconds')
-    print(json.dumps({key: data.get(key) for key in keys}, ensure_ascii=False))
+    if args.brief:
+        reviewed = len(data.get('completedQuestionIds', []))
+        pending = len(data.get('pendingQuestionIds', []))
+        summary = {'runId': data['runId'], 'activeStage': (data.get('activeStage') or {}).get('stage'),
+                   'reviewed': reviewed, 'pendingReview': pending, 'generated': reviewed + pending,
+                   'planned': data.get('plannedQuestionCount'), 'snapshotPath': data.get('snapshotPath')}
+    else:
+        keys = ('runId', 'activeStage', 'completedQuestionIds', 'pendingQuestionIds',
+                'snapshotPath', 'totalsSeconds', 'abortedSeconds')
+        summary = {key: data.get(key) for key in keys}
+    print(json.dumps(summary, ensure_ascii=False))

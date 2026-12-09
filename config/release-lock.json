@@ -10,10 +10,10 @@
       "sha256": "000d43c5a3d42cba93835c1162438c0bc5af84c6e554519adcd6795fbe950db5"
     },
     "ChatGPT_Project_Prompt_v4.3.1.txt": {
-      "sha256": "24c9cf206b2c783247c275f1a88e0c2aeab79c09b74d944778bd9b92a6e05e88"
+      "sha256": "063624ff55bc4fd58ca5ad98959e27b26239d004495bb0d2e1371210be0fabd5"
     },
     "單字自動命題_RAG_v4.3.1_啟動檢查與正式交付.md": {
-      "sha256": "62f8985f4e6f3024f0c94cee7dd54b352815a0b78128c64af166efb4e0a2b599"
+      "sha256": "af322c09765a38a477a28e9839b034ad26742d70878cab7cec2a77a239affb0e"
     },
     "CEFR_英文單字四選一命題清單.md": {
       "sha256": "f2124ebbff35112b0176c6863deb08d1159b111681faede639bcdc907c8e71c0"
@@ -49,10 +49,10 @@
       "sha256": "8bdd2a1e8a89aac39e090f0d3abdd1f38d0dc374184e73d907bc033d05f58616"
     },
     "tools/run_progress.py": {
-      "sha256": "684445dcb7b8bc18a0d50ad1ce603a8c1dbe2e4b9067c7d6d1e3124664c6dba5"
+      "sha256": "6956b9a059844e41966fe28ad9e404092859ad4c7b3b86ca7f3ae5d261ce55df"
     },
     "tools/test_release.py": {
-      "sha256": "5916e5fb2a979182026570c1b72808498e666e4d0051d01c8f81b82e118e7cd6"
+      "sha256": "6f88766bd96b2e58c192952ec9c76fe76bd58279d67ae4c5935ef6b1ddec630e"
     },
     "tools/test_tools.py": {
       "sha256": "4486854f34f3ea77946143931d0da24343bac4f36b4b87d1d4fcecfcabfa1ad1"
@@ -64,7 +64,7 @@
       "sha256": "0fcf6258fd1188dbe5c2d6612d1d0b5eae9a29a0fd067757415cc3a664af2b03"
     },
     "README.md": {
-      "sha256": "630903fed1ba49cff20017e639de495f1d2cf0ba294458d8cd176bb0b16d7614"
+      "sha256": "258e24cbd010bc9915b18e9acdc31f49506bf71e06e2005a0f0c52dbcbd91c6c"
     },
     "tools/apply_question_patch.py": {
       "sha256": "0aad77ac9d4872212dbac4f023937ef2fbee58bde78d7304944a321bbc73e574"

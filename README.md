@@ -34,17 +34,20 @@ python tools/finalize_bank.py --plan 139 --seed new-unit
 # 將 answerPositionPlan 存入 bank.json 的 settings。按 Q1 起算，值 0～3 對應 A～D。
 python tools/run_progress.py runs/new-unit/progress.json start --stage source
 # 實際取得、鎖定並盤點來源後才結束來源階段。
-python tools/run_progress.py runs/new-unit/progress.json end --stage source
-python tools/run_progress.py runs/new-unit/progress.json start --stage generate
-# 本批草稿完成後，end 驗證結構並保存通過的題庫快照。
-python tools/run_progress.py runs/new-unit/progress.json end --stage generate --bank bank.json --ids 1 2 3
+python tools/run_progress.py runs/new-unit/progress.json end --stage source --next-stage generate --brief
+# 本批草稿完成後，驗證、保存草稿快照，並開始審查計時。
+python tools/run_progress.py runs/new-unit/progress.json end --stage generate --bank bank.json --ids 1 2 3 --next-stage review --brief
+# 實際審查、撰寫詳解且標記通過後，定稿、寫入審查憑證與保存進度在同一命令完成。
+python tools/run_progress.py runs/new-unit/progress.json end --stage review --bank bank.json --ids 1 2 3 --reviewer "實際審查者" --brief
 ```
 
-先試做 5–10 題。草稿可單獨用 `python tools/validate_bank.py bank.json --draft` 檢查。成功結束批次後，`progress.json` 的 `snapshotPath` 指向最近的題庫快照。續跑時用 `checkpoint --bank bank.json` 列出完成與待審題號。若中斷時點未知，用 `abort --reason "實際原因" --unknown-duration` 留存事件。報表分列完成與已知中止耗時。
+以三次回覆內交付已核准題數的 HTML 為目標。6–8 題是內部批次，可以在同一回合連做多批。只有確實繼續工作時才在審查命令加 `--next-stage generate`。最後一批審查成功就執行正式發布。三次回覆屬交付目標，實際可處理題數取決於本次環境與審查結果。
+
+草稿可單獨用 `python tools/validate_bank.py bank.json --draft` 檢查。成功結束批次後，`progress.json` 的 `snapshotPath` 指向最近的題庫快照。續跑時用 `checkpoint --bank bank.json` 列出完成與待審題號。若中斷時點未知，用 `abort --reason "實際原因" --unknown-duration` 留存事件。報表分列完成與已知中止耗時。
 
 ### 接續既有題庫
 
-工具鎖更新後，從有效題庫或快照開新的修復 run，保留舊計時檔。TSV 修補使用 UTF-8，必填 `questionId`，可更新 `text`、`options`、`answer`、`optionChecks`、`translation`、`point`、`summary`。`options`、`answer`、`optionChecks` 使用 JSON。空白儲存格不更新。修改選項或答案時一併提供四筆判斷。
+續跑優先使用與原 checkpoint 工具鎖一致的版本，以保留審查與計時紀錄。若只能使用新工具鎖，另開修復 run，保留舊計時檔。TSV 修補使用 UTF-8，必填 `questionId`，可更新 `text`、`options`、`answer`、`optionChecks`、`translation`、`point`、`summary`。`options`、`answer`、`optionChecks` 使用 JSON。空白儲存格不更新。修改選項或答案時一併提供四筆判斷。
 
 ```powershell
 python tools/apply_question_patch.py bank.json changes.tsv
@@ -52,6 +55,8 @@ python tools/apply_question_patch.py bank.json changes.tsv --output bank-patched
 ```
 
 先檢查預覽回報的題號與欄位，再指定新輸出路徑。驗證通過後，將新副本用作工作題庫。題目改動後，該題會回到待審。
+
+使用舊工具版本時，可依原本分開的命令定稿與記錄審查。正式發布命令相同。
 
 ```powershell
 python tools/preflight.py --run-dir runs/ivy-u26-repair --run-id ivy-u26-repair --repair-reason "接續已核准草稿，舊計時未知"

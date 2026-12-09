@@ -307,12 +307,11 @@ class ReleaseTests(unittest.TestCase):
             path = run/'bank.json'; progress = run/'progress.json'
             final = fixture_bank(6, seed='six-question-pilot')
             update(progress, 'start', stage='source')
-            update(progress, 'end', stage='source')
+            update(progress, 'end', stage='source', next_stage='generate')
             working = copy.deepcopy(final)
             working.update(questions=[], items=[])
             for start, end in [(0, 3), (3, 6)]:
                 ids = list(range(start + 1, end + 1))
-                update(progress, 'start', stage='generate')
                 batch = copy.deepcopy(final['items'][start:end])
                 for item in batch:
                     item.update(reviewStatus='pending', contextReviewStatus='pending')
@@ -321,17 +320,47 @@ class ReleaseTests(unittest.TestCase):
                 working['items'].extend(batch)
                 working['questions'].extend(copy.deepcopy(final['questions'][start:end]))
                 write_json(path, working)
-                update(progress, 'end', bank=path, ids=ids)
-                update(progress, 'start', stage='review')
+                generation = update(progress, 'end', bank=path, ids=ids, next_stage='review')
+                self.assertEqual(generation['activeStage']['stage'], 'review')
                 for item in working['items'][start:end]:
                     item.update(reviewStatus='passed', contextReviewStatus='passed')
-                working = record(finalize(working, ids=ids), ids, 'pilot fixture')
                 write_json(path, working)
-                checkpoint = update(progress, 'end', bank=path, ids=ids)
+                checkpoint = update(progress, 'end', bank=path, ids=ids, reviewer='pilot fixture',
+                                    next_stage='generate' if end < 6 else None)
+                working = json.loads(path.read_bytes())
                 self.assertEqual(checkpoint['completedQuestionIds'], list(range(1, end + 1)))
             result = release(path, FRAMEWORK, run/'quiz', progress, unverified_reason='pilot fixture')
             self.assertEqual(result['state'], 'released', result['errors'])
             self.assertTrue(result['validation']['passed'])
+
+    def test_combined_review_preserves_bank_and_progress_when_it_cannot_save(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)/'run'
+            ready = initialize(run, 'repair', 'existing bank')
+            self.assertEqual(ready['status'], 'ready', ready['errors'])
+            path = run/'bank.json'; progress = run/'progress.json'
+            update(progress, 'start', stage='review')
+            previous = progress.read_bytes()
+            bank = fixture_bank()
+            bank['items'][0].pop('reviewReceipt')
+            translation = bank['questions'][0].pop('translation')
+            write_json(path, bank)
+            original = path.read_bytes()
+            with self.assertRaisesRegex(ValueError, 'translation missing'):
+                update(progress, 'end', bank=path, ids=[1], reviewer='pilot fixture', next_stage='generate')
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(progress.read_bytes(), previous)
+            bank['questions'][0]['translation'] = translation
+            write_json(path, bank)
+            original = path.read_bytes()
+            with patch('run_progress.write_json', side_effect=OSError('cannot save progress')):
+                with self.assertRaisesRegex(OSError, 'cannot save progress'):
+                    update(progress, 'end', bank=path, ids=[1], reviewer='pilot fixture')
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(progress.read_bytes(), previous)
+            result = update(progress, 'end', bank=path, ids=[1], reviewer='pilot fixture')
+            self.assertEqual(result['completedQuestionIds'], [1])
+            self.assertEqual((run/result['snapshotPath']).read_bytes(), path.read_bytes())
 
     def test_resume_keeps_reviewed_questions_and_requires_current_review_timing(self):
         with tempfile.TemporaryDirectory() as directory:
