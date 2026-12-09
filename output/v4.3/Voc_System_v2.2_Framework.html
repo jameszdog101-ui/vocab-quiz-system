@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="voc-framework-version" content="2.2.0">
+  <meta name="voc-framework-version" content="2.2.1">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>單字測驗</title>
   <style>
@@ -84,7 +84,7 @@
     .inline-alert:not(:empty) { border: 1px solid #e4a1af; background: var(--red-soft); }
     #storageNotice:not(:empty) { background: var(--amber-soft); color: var(--amber); }
     .student-field > label { display: block; margin-bottom: 6px; }
-    .student-field input, .share-input, .question-count input, .time-limit input, .review-filter select {
+    .student-field input, .question-count input, .time-limit input, .review-filter select {
       min-height: 44px;
       padding: 8px 10px;
       border: 1px solid #98a4b9;
@@ -92,7 +92,7 @@
       background: var(--surface);
       color: var(--ink);
     }
-    .student-field input, .share-input { width: 100%; }
+    .student-field input { width: 100%; }
     input[aria-invalid="true"] { border-color: var(--red); }
     .info-grid, .mode-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .info, .mode { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #f8f9fc; }
@@ -231,7 +231,6 @@
     .dialog-body { padding: clamp(17px, 4vw, 26px); }
     .dialog-body h2 { margin-bottom: 8px; font-size: 1.25rem; }
     .dialog-body p { color: var(--muted); }
-    .share-label { display: block; margin: 10px 0 4px; font-weight: 700; }
     .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
     .toast { position: fixed; z-index: 10; inset: auto 12px max(18px, env(safe-area-inset-bottom)) 12px; width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; padding: 10px 15px; border-radius: 9px; background: var(--ink); color: #fff; box-shadow: var(--shadow); font-size: .9rem; }
 
@@ -326,8 +325,6 @@
 
         <p class="resume-summary" id="resumeSummary"></p>
         <div class="start-actions">
-          <button class="btn btn-secondary" data-download-quiz type="button">下載測驗 HTML</button>
-          <button class="btn btn-secondary" data-share-quiz type="button">分享測驗</button>
           <button class="btn btn-primary" id="startBtn" type="submit">開始測驗</button>
           <button class="btn btn-secondary hidden" id="resumeBtn" type="button" aria-describedby="resumeSummary">繼續上次進度</button>
         </div>
@@ -342,8 +339,6 @@
         </div>
         <div class="top-actions">
           <div class="timer"><small id="timerLabel">已用時間</small><span id="timer">00:00</span></div>
-          <button class="btn btn-secondary" data-download-quiz type="button">下載測驗 HTML</button>
-          <button class="btn btn-secondary" id="shareBtn" data-share-quiz type="button">分享測驗</button>
           <button class="btn btn-danger" id="submitTop" type="button">交卷</button>
         </div>
       </header>
@@ -400,8 +395,6 @@
         </div>
         <p class="result-reason" id="resultReason" role="status"></p>
         <div class="result-actions">
-          <button class="btn btn-secondary" data-download-quiz type="button">下載測驗 HTML</button>
-          <button class="btn btn-secondary" data-share-quiz type="button">分享測驗</button>
           <button class="btn btn-secondary" id="restartBtn" type="button">重新測驗</button>
           <button class="btn btn-secondary" id="downloadMistakesBtn" type="button">下載複習題圖片（ZIP）</button>
           <button class="btn btn-primary" id="downloadPdfBtn" type="button">下載錯題訂正 PDF</button>
@@ -446,17 +439,6 @@
     </div>
   </dialog>
 
-  <dialog id="shareDialog" aria-labelledby="shareHeading">
-    <div class="dialog-body">
-      <h2 id="shareHeading">分享測驗</h2>
-      <label class="share-label" for="shareUrlInput">測驗公開網址</label>
-      <input class="share-input" id="shareUrlInput" type="text" readonly>
-      <div class="dialog-actions">
-        <button class="btn btn-secondary" id="closeShareDialog" type="button">關閉</button>
-        <button class="btn btn-primary" id="copyShareUrl" type="button">複製連結</button>
-      </div>
-    </div>
-  </dialog>
   <div class="toast hidden" id="toast" role="status"></div>
   <script id="quizData" type="application/json">
 {
@@ -469,20 +451,6 @@
 }
 </script>
   <script>
-    function createShareableHtmlFile() {
-      const template = cleanDocument.cloneNode(true);
-      template.querySelector("#startView")?.classList.remove("hidden");
-      for (const id of ["examView", "resultView", "resumeBtn"]) {
-        template.querySelector(`#${id}`)?.classList.add("hidden");
-      }
-      template.querySelector("#studentName")?.removeAttribute("value");
-      template.querySelector("#shareBtn")?.removeAttribute("disabled");
-      template.querySelectorAll("dialog[open]").forEach(dialog => dialog.removeAttribute("open"));
-      template.querySelector('title').textContent = examConfig.topic;
-      const filename = examConfig.topic.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-').replace(/[. ]+$/g, '').slice(0, 80) || '單字測驗';
-      return new File(["<!DOCTYPE html>\n", template.outerHTML], `${filename}.html`, {type:"text/html;charset=utf-8"});
-    }
-
     function downloadQuizFile(blob, filename) {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -495,101 +463,6 @@
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 30000);
       }
-    }
-
-    function downloadShareableQuiz() {
-      const file = createShareableHtmlFile();
-      downloadQuizFile(file, file.name);
-      toast("已下載可分享的測驗 HTML");
-    }
-
-    function getQuizShareUrl() {
-      try {
-        const configured = String(examConfig.publicShareUrl || "").trim();
-        const address = new URL(configured || (window.self === window.top ? location.href : ""));
-        if (["http:", "https:"].includes(address.protocol) && !address.username && !address.password) {
-          const host = address.hostname.toLowerCase();
-          if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') ||
-              host === '[::1]' || host === '0.0.0.0' || /^(127|10|192\.168)\./.test(host) ||
-              /^172\.(1[6-9]|2\d|3[01])\./.test(host)) return '';
-          if (!configured) address.hash = "";
-          return address.href;
-        }
-      } catch {
-        return "";
-      }
-      return "";
-    }
-
-    async function copyQuizShareUrl(input) {
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(input.value);
-          return true;
-        }
-      } catch {
-        // The selected field also supports copying through the browser.
-      }
-      input.focus();
-      input.select();
-      try {
-        return document.execCommand("copy");
-      } catch {
-        return false;
-      }
-    }
-
-    function setupQuizSharing() {
-      const dialog = $('#shareDialog');
-      const input = $('#shareUrlInput');
-      const copy = $('#copyShareUrl');
-      const label = input.labels?.item(0);
-      const message = document.createElement('p');
-      message.id = 'shareMessage';
-      (label || input).before(message);
-      dialog.setAttribute('aria-describedby', message.id);
-      const actions = dialog.querySelector('.dialog-actions');
-      const download = document.createElement('button');
-      download.id = 'downloadShareHtml'; download.type = 'button'; download.className = 'btn btn-primary';
-      download.textContent = '下載測驗 HTML';
-      const shareFile = document.createElement('button');
-      shareFile.id = 'shareHtmlBtn'; shareFile.type = 'button'; shareFile.className = 'btn btn-secondary';
-      shareFile.textContent = '分享 HTML 檔';
-      const shareLink = document.createElement('button');
-      shareLink.id = 'shareLinkBtn'; shareLink.type = 'button'; shareLink.className = 'btn btn-secondary';
-      shareLink.textContent = '分享連結';
-      actions.append(shareLink, shareFile, download);
-      document.querySelectorAll('[data-download-quiz]').forEach(button => {
-        button.addEventListener('click', downloadShareableQuiz);
-      });
-      document.querySelectorAll('[data-share-quiz]').forEach(button => {
-        button.addEventListener('click', () => {
-          const url = getQuizShareUrl();
-          input.value = url; input.hidden = !url; copy.hidden = !url;
-          if (label) label.hidden = !url;
-          shareLink.hidden = !url || typeof navigator.share !== 'function';
-          let fileSupported = false;
-          try { fileSupported = typeof navigator.share === 'function' && Boolean(navigator.canShare?.({files:[createShareableHtmlFile()]})); } catch {}
-          shareFile.disabled = !fileSupported;
-          message.textContent = (url ? '可複製或分享測驗連結，也可下載 HTML。' : '尚未設定公開網址，可下載 HTML 傳送給他人。') +
-            (fileSupported ? '也可直接分享 HTML 檔。' : '此瀏覽器不支援直接分享檔案，請使用下載。');
-          if (!dialog.open) dialog.showModal();
-        });
-      });
-      $('#closeShareDialog').addEventListener('click', () => dialog.close());
-      download.addEventListener('click', downloadShareableQuiz);
-      copy.addEventListener('click', async () => {
-        const copied = await copyQuizShareUrl(input);
-        toast(copied ? '測驗連結已複製' : '已選取連結，請使用瀏覽器的複製指令');
-      });
-      shareFile.addEventListener('click', async () => {
-        try { await navigator.share({title:examConfig.topic, files:[createShareableHtmlFile()]}); }
-        catch (error) { if (error.name !== 'AbortError') toast('分享未完成，請下載 HTML 後傳送。'); }
-      });
-      shareLink.addEventListener('click', async () => {
-        try { await navigator.share({title:examConfig.topic, url:input.value}); }
-        catch (error) { if (error.name !== 'AbortError') toast('分享未完成，請複製連結。'); }
-      });
     }
 
     function cloneExportSnapshot(snapshot) {
@@ -896,7 +769,6 @@
     }
 
     function setupExports() {
-      setupQuizSharing();
       setupQuestionScreenshot();
       bindReviewShots();
       bindResultExport($("#downloadMistakesBtn"), downloadReviewZip, "複習題 ZIP 下載失敗，請確認網路連線後重試");
@@ -908,8 +780,6 @@
     let examConfig;
     let questionPool;
     const $ = selector => document.querySelector(selector);
-    // Capture the untouched template before a student's name or answers enter the DOM.
-    const cleanDocument = document.documentElement.cloneNode(true);
     let questions = [];
     let state = null;
     let resultSnapshot = null;

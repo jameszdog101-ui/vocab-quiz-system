@@ -56,7 +56,7 @@ def browser_record(path=None, unverified_reason=''):
         if data.get('status') not in ['passed', 'blocked', 'not_run']: raise ValueError('Invalid browser status')
         if data['status'] == 'passed':
             required = {'desktop-answer-position','mobile-layout','shuffled-explanations','submission-review',
-                        'complete-paper','download-reopen','share','no-student-records'}
+                        'complete-paper','download-reopen','no-student-records'}
             checks = data.get('checks', {})
             if not data.get('testedAt') or not data.get('tester') or not required <= checks.keys() or any(checks[k] != 'passed' for k in required):
                 raise ValueError('Browser passed report requires named checks, tester and test date')

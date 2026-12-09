@@ -54,31 +54,15 @@ function fixture() {
   for (const m of html.matchAll(/\bid="([^"]+)"/g)) { const node = new Element(); node.id = m[1]; }
   nodes.get('#timer').parentElement = new Element();
   const storage = new Map();
-  class HtmlSnapshot {
-    constructor(value = html) { this.value = value; }
-    cloneNode() { return new HtmlSnapshot(this.value); }
-    get outerHTML() { return this.value.replace(/^<!DOCTYPE html>\s*/i, ''); }
-    querySelector(selector) {
-      if (selector === 'title') {
-        const owner = this;
-        return {set textContent(value) {
-          const escaped = value.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-          owner.value = owner.value.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escaped}</title>`);
-        }};
-      }
-      return new Element(); // Source already has clean initial classes and empty inputs.
-    }
-    querySelectorAll() { return []; }
-  }
   const document = {
-    documentElement: new HtmlSnapshot(), title:'',
+    title:'',
     querySelector(selector) {
-      if (selector === 'dialog[open]') return [...nodes.values()].find(n => n.open && ['submitDialog', 'shareDialog'].includes(n.id)) || null;
+      if (selector === 'dialog[open]') return [...nodes.values()].find(n => n.open && n.id === 'submitDialog') || null;
       if (!nodes.has(selector)) nodes.set(selector, new Element());
       return nodes.get(selector);
     },
     querySelectorAll(selector) {
-      if (selector === 'dialog[open]') return [...nodes.values()].filter(n => n.open && ['submitDialog', 'shareDialog'].includes(n.id));
+      if (selector === 'dialog[open]') return [...nodes.values()].filter(n => n.open && n.id === 'submitDialog');
       if (selector === '#mistakeList .mistake-card') return nodes.get('#mistakeList').children;
       return [];
     },
@@ -87,7 +71,7 @@ function fixture() {
   const window = {scrollX:0, scrollY:320, addEventListener(){}, scrollTo(position) {
     this.scrollX = position.left; this.scrollY = position.top; calls.push({type:'scrollTo', position});
   }};
-  const context = vm.createContext({document, window, console, crypto:webcrypto, TextEncoder, File,
+  const context = vm.createContext({document, window, console, crypto:webcrypto, TextEncoder,
     URL, navigator:{}, location:{protocol:'file:',href:'file:///test.html'},
     matchMedia: () => ({matches:false}), setTimeout: () => 1, clearTimeout(){}, setInterval: () => 1, clearInterval(){},
     localStorage:{getItem:k => storage.get(k) ?? null, setItem:(k,v) => storage.set(k,v), removeItem:k => storage.delete(k)},
@@ -192,29 +176,12 @@ test('expired countdown auto-submits and leaves all attempted questions in compl
   assert.equal(f.run('state.status'), 'submitted'); assert.equal(f.run('state.reason'), 'timeout');
   assert.equal(f.nodes.get('#fullQuestionList').children.length, 3);
 });
-test('share URL logic excludes local addresses and retains configured HTTPS URLs', () => {
-  const f = fixture();
-  for(const url of ['http://localhost:8000/quiz','http://127.0.0.1/quiz','http://10.1.2.3/quiz','http://192.168.0.5/quiz','http://172.18.0.1/quiz']) {
-    f.run(`examConfig.publicShareUrl=${JSON.stringify(url)}`); assert.equal(f.run('getQuizShareUrl()'), '');
-  }
-  f.run(`examConfig.publicShareUrl='https://example.org/quiz'`);
-  assert.equal(f.run('getQuizShareUrl()'), 'https://example.org/quiz');
+test('student pages omit quiz download and sharing while retaining review exports', () => {
+  assert.doesNotMatch(html, /data-(?:download|share)-quiz|id="shareDialog"|下載測驗 HTML|分享測驗/);
+  assert.match(html, /id="downloadMistakesBtn"/);
+  assert.match(html, /id="downloadPdfBtn"/);
 });
-async function testDownloadContent() {
-  const f = fixture(); configure(f); f.run('chooseAnswer(1)');
-  f.nodes.get('#studentName').value = 'PRIVATE_STUDENT_SENTINEL';
-  const file = f.run('createShareableHtmlFile()');
-  const text = await file.text();
-  assert.equal(file.name, payload.examConfig.topic + '.html');
-  assert(!text.includes('PRIVATE_STUDENT_SENTINEL'));
-  assert(!text.includes('data-kind="correct"'));
-  assert(text.includes('<title>' + payload.examConfig.topic + '</title>'));
-  assert.deepEqual(JSON.parse(text.match(/<script id="quizData" type="application\/json">([\s\S]*?)<\/script>/)[1]), payload);
-  passed++; console.log('PASS share file uses clean source and carries the exact bank and exam name');
-}
-testDownloadContent().then(() => {
-  fs.writeFileSync(path.join(__dirname, '../output/v4.3/runtime-test-report.json'), JSON.stringify({passed, failed:0,
-    environment:'Node VM with DOM doubles', browserVerified:false,
-    notTested:['actual viewport position','mobile layout','real file download','native sharing','PDF/ZIP browser exports']}, null, 2));
-  console.log(`${passed} runtime logic tests passed (not browser tests).`);
-}).catch(error => {console.error(error); process.exitCode = 1;});
+fs.writeFileSync(path.join(__dirname, '../output/v4.3/runtime-test-report.json'), JSON.stringify({passed, failed:0,
+  environment:'Node VM with DOM doubles', browserVerified:false,
+  notTested:['actual viewport position','mobile layout','PDF/ZIP browser exports']}, null, 2));
+console.log(`${passed} runtime logic tests passed (not browser tests).`);

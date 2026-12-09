@@ -385,7 +385,7 @@ class ReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             run, path = prepare_run(directory)
             checks = {k:'passed' for k in ['desktop-answer-position','mobile-layout','shuffled-explanations',
-                'submission-review','complete-paper','download-reopen','share','no-student-records']}
+                'submission-review','complete-paper','download-reopen','no-student-records']}
             browser = run/'browser.json'; write_json(browser, {'status':'passed','tester':'fixture','testedAt':'2026-12-08',
                 'checks':checks,'bankSha256':'wrong','frameworkSha256':'wrong','htmlSha256':'wrong'})
             result = release(path, FRAMEWORK, run/'release', run/'progress.json', browser_path=browser)
@@ -397,7 +397,7 @@ class ReleaseTests(unittest.TestCase):
             first = release(path, FRAMEWORK, run/'release-001', run/'progress.json', unverified_reason='unit-test fixture only')
             self.assertEqual(first['state'], 'released', first['errors'])
             checks = {k:'passed' for k in ['desktop-answer-position','mobile-layout','shuffled-explanations',
-                'submission-review','complete-paper','download-reopen','share','no-student-records']}
+                'submission-review','complete-paper','download-reopen','no-student-records']}
             receipt = {'status':'passed','tester':'unit-test fixture, not a real browser','testedAt':'2026-12-08',
                        'checks':checks,'bankSha256':first['bankSha256'],'frameworkSha256':first['frameworkSha256'],
                        'htmlSha256':first['artifacts']['quiz.html']}
