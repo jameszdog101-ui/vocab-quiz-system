@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="voc-framework-version" content="2.2.1">
+  <meta name="voc-framework-version" content="2.2.2">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>單字測驗</title>
   <style>
@@ -521,7 +521,8 @@
       color: var(--subtle); display: grid; place-items: center; cursor: pointer;
       opacity: 0; transition: all 140ms ease;
     }
-    .option-row:hover .strike-btn, .strike-btn.active { opacity: 1; }
+    .option-row:hover .strike-btn, .strike-btn.active, .strike-btn:focus-visible { opacity: 1; }
+    @media (hover: none) { .strike-btn { opacity: 1; } }
     .strike-btn:hover { background: rgba(15, 23, 42, 0.06); color: var(--ink); }
 
     .notice { margin-top: 14px; padding: 10px 13px; border-radius: 12px; background: var(--amber-glass); border: 1px solid var(--amber-border); color: var(--amber); font-size: 0.86rem; }
@@ -862,20 +863,20 @@
                 <div class="info-head">
                   <div>
                     <div class="field-label">💡 語境提示額度（Quota）</div>
-                    <p class="field-note">卡關時高亮句中線索與考點思考方向，每題限用一次，可設定整份測驗可用次數。</p>
+                    <p class="field-note">卡關時可標示題幹原文線索，每題限用一次。一次完成模式預設關閉。</p>
                   </div>
-                  <span class="chip chip-amber tabular" id="hintQuotaBadge">3 次</span>
+                  <span class="chip chip-amber tabular" id="hintQuotaBadge">關閉</span>
                 </div>
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
                   <div class="preset-row" id="hintQuotaPresets">
-                    <button class="preset-pill" type="button" data-quota="0">關閉</button>
-                    <button class="preset-pill active" type="button" data-quota="3">3 次</button>
+                    <button class="preset-pill active" type="button" data-quota="0">關閉</button>
+                    <button class="preset-pill" type="button" data-quota="3">3 次</button>
                     <button class="preset-pill" type="button" data-quota="5">5 次</button>
                     <button class="preset-pill" type="button" data-quota="-1">不限</button>
                   </div>
                   <div class="quota-custom">
                     <span class="setting-note">自訂</span>
-                    <input id="customHintQuota" type="number" min="0" max="50" value="3" inputmode="numeric" class="tabular" aria-label="自訂語境提示次數">
+                    <input id="customHintQuota" type="number" min="0" max="50" value="0" inputmode="numeric" class="tabular" aria-label="自訂語境提示次數">
                     <span class="setting-note">次</span>
                   </div>
                 </div>
@@ -966,6 +967,7 @@
       <div class="exam-stage">
         <span id="positionText" class="sr-only"></span>
         <span id="saveText" class="sr-only" role="status"></span>
+        <button class="btn btn-secondary hidden" id="backFromRetryExam" style="margin-bottom:12px;" type="button">返回原成績</button>
 
         <div class="stacked-wrap">
           <div class="deck-sheet s2" id="deckSheet2" aria-hidden="true"></div>
@@ -995,13 +997,13 @@
         <nav class="nav-row" aria-label="題目操作">
           <button class="btn btn-secondary" id="prevBtn" type="button">上一題</button>
           <div class="nav-right">
-            <button class="btn btn-primary" id="nextBtn" type="button">下一題 <span class="enter-keycap">Enter ↵</span></button>
+            <button class="btn btn-primary" id="nextBtn" type="button">下一題 <span class="enter-keycap">→</span></button>
           </div>
         </nav>
 
         <p class="shortcut-footer" aria-label="鍵盤快捷鍵提示">
           <span class="shortcut-item"><kbd>1</kbd>–<kbd>4</kbd> 作答</span>
-          <span class="shortcut-item"><kbd>Enter</kbd> 下一題</span>
+          <span class="shortcut-item"><kbd>→</kbd> 下一題</span>
           <span class="shortcut-item"><kbd>右鍵</kbd> 劃掉選項</span>
           <span class="shortcut-item"><kbd>H</kbd> 語境提示</span>
           <span class="shortcut-item"><kbd>S</kbd> 朗讀</span>
@@ -1075,6 +1077,7 @@
           <p class="result-reason" id="resultReason" role="status"></p>
           <div class="result-actions">
             <button class="btn btn-primary" id="retryMistakesBtn" type="button">針對待複習題再戰</button>
+            <button class="btn btn-secondary hidden" id="backFromRetryResult" type="button">返回原成績</button>
             <button class="btn btn-secondary" id="openCertBtn" type="button">成績認證小卡</button>
             <button class="btn btn-secondary" id="downloadPdfBtn" type="button">下載錯題訂正 PDF</button>
             <button class="btn btn-secondary" id="downloadMistakesBtn" type="button">下載複習題 ZIP</button>
@@ -4794,7 +4797,165 @@
       ],
       "summary": "答案為 blind faith won't do you any good。blind faith won't do you any good 表示盲目信任無益；爸爸要求先查證每個故事。整句為教材固定表達，並非單一單字。其餘選項不符合題中所描述的動作、狀態或關係（詳見逐項解析）。"
     }
-  ]
+  ],
+  "hintClues": {
+    "1": "cannot close the shirt",
+    "2": "the front stays closed",
+    "3": "need more room for your neck",
+    "4": "with your finger",
+    "5": "close its front",
+    "6": "some of my own money from the bank",
+    "7": "can cross the big pool in only two minutes",
+    "8": "we see them do so",
+    "9": "cross the pool without help",
+    "10": "without changing any of them",
+    "11": "so you can keep one",
+    "12": "same questions",
+    "13": "decide who may make new copies",
+    "14": "another sheet with the same words",
+    "15": "two sheets with the same words",
+    "16": "sound exactly like him",
+    "17": "my brother",
+    "19": "a young man",
+    "20": "help each other",
+    "21": "took my money",
+    "22": "do not know how to play",
+    "23": "real reason",
+    "24": "asked why I missed school",
+    "25": "tell them why he broke the window",
+    "26": "so we finally understood it well",
+    "27": "came first in the school race",
+    "29": "felt very good about winning",
+    "30": "wanted to say sorry",
+    "31": "said she was no better than any other singer",
+    "32": "using the Internet at home",
+    "33": "turned the Internet off",
+    "34": "keep them in a special book",
+    "35": "fifty toy cars",
+    "36": "loves to keep stamps",
+    "37": "put them together",
+    "38": "dry off the floor",
+    "40": "turned sixteen years old",
+    "41": "between thirteen and nineteen",
+    "42": "full of water",
+    "43": "starts raining",
+    "45": "so much water in the air",
+    "46": "a little water",
+    "47": "a little wet",
+    "48": "no water left in them",
+    "49": "never telling a lie or keeping the truth from them",
+    "50": "tell her the truth",
+    "51": "I said I liked it yesterday",
+    "52": "tell the truth",
+    "53": "told Mom a lie",
+    "54": "to dry my hair and body",
+    "55": "throw it away after using it just one time",
+    "56": "stopped trying to win",
+    "57": "climbed",
+    "58": "with a pen",
+    "60": "write large words on the board",
+    "61": "with a red star on the front",
+    "62": "of blue paint",
+    "63": "Coffee fell on my white shirt",
+    "64": "meaning and spelling",
+    "65": "do not know what this word means",
+    "66": "learn what the word means",
+    "67": "read about many different animals, plants, and places",
+    "68": "need five right answers to pass",
+    "69": "none of my keys worked",
+    "70": "have to walk all the way home",
+    "71": "did not find the place we wanted to visit",
+    "72": "instead of failing",
+    "73": "students meet every Friday",
+    "74": "get out of bed",
+    "75": "get to school early",
+    "77": "what it means",
+    "78": "three straight sides and three corners",
+    "79": "what this word means",
+    "80": "know it will not change",
+    "81": "stick the two pieces of paper together",
+    "82": "everyone can see it",
+    "83": "watch the whole show later",
+    "84": "tape player",
+    "85": "the board says it will come then",
+    "86": "her message says she will be home before dinner",
+    "87": "weeks of hard practice",
+    "88": "time of arrival",
+    "89": "name and address",
+    "90": "joined the army",
+    "91": "of how to use the new word",
+    "92": "apples and oranges",
+    "93": "following the school rules every day",
+    "94": "a time when",
+    "95": "white shirt and dark blue trousers",
+    "96": "school name",
+    "97": "same blue clothes",
+    "98": "hold two pieces of cloth together",
+    "99": "small piece of metal with a sharp end",
+    "100": "on the front of her dress",
+    "101": "hold her hair back from her eyes",
+    "102": "hold each wet sock on the line",
+    "103": "did not hear it clearly the first time",
+    "104": "again and again",
+    "105": "same new words several times",
+    "106": "on the hard floor",
+    "107": "for a short visit",
+    "108": "read your short message",
+    "109": "wanted just a little",
+    "110": "without finishing his studies",
+    "111": "cover the ground",
+    "112": "more and more people leave",
+    "113": "trying to bite his leg",
+    "115": "hurt people to make the country afraid",
+    "116": "your name at the bottom",
+    "117": "give my name to the teacher",
+    "118": "giving their names before they can take part",
+    "119": "agree to the written rules",
+    "120": "talk with their hands",
+    "121": "Dark clouds",
+    "122": "know when to start",
+    "123": "tells the cars they may start moving",
+    "124": "writing your name in your usual way",
+    "125": "bring him flowers",
+    "126": "Sunday morning",
+    "127": "a large and important church",
+    "128": "on this shopping list",
+    "129": "inside the box",
+    "130": "not a living thing",
+    "131": "use the wrong number",
+    "132": "fast typing",
+    "133": "trying many different ways until one finally worked well",
+    "134": "make the wrong choice",
+    "135": "writing the wrong date",
+    "136": "cannot see anything",
+    "137": "never notice",
+    "138": "doing nothing about it",
+    "139": "could not see anything at all",
+    "140": "close both my eyes",
+    "141": "his eyes could not see any light",
+    "142": "made plans for a new bridge",
+    "143": "plans and makes new computers",
+    "144": "design roads and bridges",
+    "145": "once with my best friend",
+    "146": "once after breakfast",
+    "147": "like a small rope",
+    "148": "tie these small cards together",
+    "149": "small round white balls from the sea",
+    "150": "strong thick",
+    "151": "close the small hole",
+    "153": "sends oil through",
+    "154": "still have one more question",
+    "155": "without thinking about the price",
+    "156": "want to tell you the truth",
+    "157": "too afraid to tell",
+    "158": "he took the money",
+    "159": "listening to music",
+    "160": "sleeping baby",
+    "161": "open their eyes",
+    "162": "hurt other children",
+    "163": "on your way home",
+    "164": "tells me to check each story first"
+  }
 }
 </script>
   <script>
@@ -5129,11 +5290,14 @@
     "use strict";
     let examConfig;
     let questionPool;
+    let hintClues = {};
     const $ = selector => document.querySelector(selector);
     let questions = [];
     let state = null;
     let resultSnapshot = null;
     let storageKey = '';
+    let originalAttempt = null;
+    let retryAttempt = null;
     let bankIdentity = '';
     let timerId;
     let toastId;
@@ -5143,7 +5307,7 @@
 
     // UI Preferences & Session Helpers (never break schemaVersion 3 attempts)
     const uiPrefs = {
-      hintQuota: 3,
+      hintQuota: 0,
       slowSpeech: false,
       soundOn: true,
       dockCollapsed: (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth < 1220 : false,
@@ -5151,11 +5315,9 @@
       eliminated: {},
       answerTimes: {},
       currentStreak: 0,
-      bestStreak: 0,
       shownMilestones: new Set(),
       fcItems: [],
-      fcIndex: 0,
-      isRetryMode: false
+      fcIndex: 0
     };
     let audioCtx = null;
 
@@ -5163,10 +5325,6 @@
       return String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[char]));
-    }
-
-    function escapeRegExp(value) {
-      return String(value ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
     function validateQuestionPool(pool) {
@@ -5303,32 +5461,8 @@
     }
 
     function extractContextClue(q) {
-      if (typeof q.clue === 'string' && q.clue.trim() && q.text.includes(q.clue)) return q.clue;
-      const source = `${q.summary || ''} ${q.point || ''}`;
-      const answerLower = (q.options[q.answer] || '').toLowerCase();
-      const chunks = source.match(/[A-Za-z][A-Za-z' -]{2,}/g) || [];
-      let best = '';
-      for (const raw of chunks) {
-        const clean = raw.trim();
-        if (clean.length < 4 || clean.toLowerCase() === answerLower) continue;
-        if (q.text.includes(clean) && clean.length > best.length) best = clean;
-      }
-      return best;
-    }
-
-    function buildNonSpoilerHint(q) {
-      if (typeof q.hint === 'string' && q.hint.trim()) return q.hint.trim();
-      const raw = [q.point, q.summary].filter(Boolean).join(' ');
-      if (!raw) return '仔細觀察空格前後的語意與搭配詞。';
-      const tokens = [q.options[q.answer], q.target].filter(Boolean)
-        .flatMap(t => String(t).split(/[=\/｜|]/).map(s => s.trim()))
-        .filter(s => s.length >= 2);
-      let masked = raw;
-      for (const tok of tokens) {
-        const rx = new RegExp(`\\b${escapeRegExp(tok)}\\b`, 'gi');
-        masked = masked.replace(rx, '____');
-      }
-      return masked;
+      const clue = hintClues[q.id];
+      return typeof clue === 'string' && clue.trim() && !clue.includes('_') && q.text.includes(clue) ? clue : '';
     }
 
     function renderStemHtml(q, chosenIdx, locked, showClue) {
@@ -5336,16 +5470,14 @@
       let cls = 'blank-slot';
       if (hasChoice) cls += locked ? (chosenIdx === q.answer ? ' filled-correct' : ' filled-wrong') : ' filled';
       const slotHtml = `<span class="${cls}">${escapeHtml(hasChoice ? q.options[chosenIdx] : '________')}</span>`;
-      const parts = q.text.split(/_{3,}/);
-      let html = `${escapeHtml(parts[0])}${slotHtml}${escapeHtml(parts[1] || '')}`;
-      if (showClue) {
-        const clue = extractContextClue(q);
-        if (clue) {
-          const escapedClue = escapeHtml(clue);
-          html = html.replace(escapedClue, `<mark class="clue-highlight">${escapedClue}</mark>`);
-        }
-      }
-      return html;
+      const clue = showClue ? extractContextClue(q) : '';
+      let highlighted = false;
+      return q.text.split(/_{3,}/).map(part => {
+        const index = clue && !highlighted ? part.indexOf(clue) : -1;
+        if (index < 0) return escapeHtml(part);
+        highlighted = true;
+        return `${escapeHtml(part.slice(0, index))}<mark class="clue-highlight">${escapeHtml(clue)}</mark>${escapeHtml(part.slice(index + clue.length))}`;
+      }).join(slotHtml);
     }
 
     function show(view) {
@@ -5360,11 +5492,46 @@
     }
 
     function save() {
-      if (!state || !storageAvailable) return;
+      if (!state) return;
+      if (state.retryOf) retryAttempt = state;
+      if (!storageAvailable) return;
       try {
-        localStorage.setItem(storageKey, JSON.stringify(state));
+        localStorage.setItem(attemptStorageKey(state), JSON.stringify(state));
         $('#saveText').textContent = '✓ 已保存本機進度';
       } catch { storageFailure(); }
+    }
+
+    function attemptStorageKey(attempt) {
+      return attempt?.retryOf ? storageKey + ':retry' : storageKey;
+    }
+
+    function resumableRetry(original) {
+      const isMatch = attempt => attempt?.retryOf === original.attemptId
+        && attempt.status === 'active' && validAttempt(attempt);
+      if (isMatch(retryAttempt)) return retryAttempt;
+      if (!storageAvailable) return null;
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey + ':retry'));
+        return isMatch(saved) ? saved : null;
+      } catch { return null; }
+    }
+
+    function startRetry(reviews) {
+      originalAttempt = state;
+      const saved = resumableRetry(originalAttempt);
+      if (saved) {
+        state = saved;
+        start(false);
+      } else {
+        start(true, reviews);
+      }
+    }
+
+    function returnToOriginalResult() {
+      if (!state?.retryOf || originalAttempt?.attemptId !== state.retryOf) return;
+      clearInterval(timerId);
+      state = originalAttempt;
+      start(false);
     }
 
     function secureRandomInt(max) {
@@ -5397,6 +5564,7 @@
 
     function validAttempt(attempt) {
       if (!attempt || attempt.schemaVersion !== 3 || attempt.bankIdentity !== bankIdentity || !['active', 'submitted'].includes(attempt.status)) return false;
+      if (attempt.retryOf !== undefined && (typeof attempt.retryOf !== 'string' || !attempt.retryOf || !attempt.practice)) return false;
       const isMap = value => value && typeof value === 'object' && !Array.isArray(value);
       if (![attempt.answers, attempt.flags, attempt.optionOrders].every(isMap)) return false;
       const ids = attempt.questionIds;
@@ -5462,15 +5630,14 @@
           return materializeQuestion(orig, order);
         });
         const now = Date.now();
-        uiPrefs.isRetryMode = Boolean(customQuestions);
         uiPrefs.eliminated = {};
         uiPrefs.answerTimes = {};
         uiPrefs.currentStreak = 0;
-        uiPrefs.bestStreak = 0;
         uiPrefs.shownMilestones = new Set();
         state = {
           schemaVersion: 3, bankIdentity, attemptId: crypto.randomUUID?.() || String(now),
-          current: 0, answers: {}, flags: {}, hintsUsed: {}, hintQuota: uiPrefs.hintQuota,
+          current: 0, answers: {}, flags: {}, hintsUsed: {}, hintQuota: customQuestions ? 3 : uiPrefs.hintQuota,
+          ...(customQuestions ? {retryOf: originalAttempt.attemptId} : {}),
           optionOrders, questionIds: questions.map(q => q.id),
           practice: customQuestions ? true : $('[name="quizMode"]:checked').value === 'instant',
           untimed, timeLimit: untimed ? 10 : minutes, studentName: name, startedAt: now,
@@ -5478,12 +5645,13 @@
         };
       } else {
         if (!validAttempt(state)) { toast('這份進度無法恢復，請開始新的測驗。'); return; }
-        uiPrefs.isRetryMode = false;
+        uiPrefs.currentStreak = 0;
         questions = state.questionIds.map(id => materializeQuestion(questionPool.find(q => q.id === id), state.optionOrders[id]));
         if (state.status === 'submitted') { showResults(); return; }
       }
       resultSnapshot = null;
       show('examView');
+      $('#backFromRetryExam').classList.toggle('hidden', !state.retryOf);
       $('#questionNav').open = !matchMedia('(max-width: 760px)').matches;
       render();
       save();
@@ -5527,7 +5695,7 @@
         const ok = index === q.answer;
         if (ok) {
           uiPrefs.currentStreak++;
-          uiPrefs.bestStreak = Math.max(uiPrefs.bestStreak, uiPrefs.currentStreak);
+          state.bestStreak = Math.max(state.bestStreak || 0, uiPrefs.currentStreak);
           playChime('correct');
         } else {
           uiPrefs.currentStreak = 0;
@@ -5547,7 +5715,7 @@
       if (questions.length >= 4) {
         if (pct >= 100 && !uiPrefs.shownMilestones.has(100)) {
           uiPrefs.shownMilestones.add(100);
-          showMilestone('全部題目已作答完成，按 Enter 或點右上角即可交卷');
+          showMilestone('全部題目已作答完成，按 → 或點右上角即可交卷');
         } else if (pct >= 50 && !uiPrefs.shownMilestones.has(50)) {
           uiPrefs.shownMilestones.add(50);
           showMilestone('已完成一半，答題節奏很穩健！');
@@ -5570,7 +5738,7 @@
       if (!canAct()) return;
       const q = questions[state.current];
       const quota = state.hintQuota ?? uiPrefs.hintQuota;
-      if (quota === 0) return;
+      if (quota === 0 || !extractContextClue(q)) return;
       if (!state.hintsUsed) state.hintsUsed = {};
       if (state.hintsUsed[q.id]) return;
       const used = Object.keys(state.hintsUsed).length;
@@ -5592,7 +5760,8 @@
       const pct = Math.round((answered / questions.length) * 100);
       const quota = state.hintQuota ?? uiPrefs.hintQuota;
       const hintsUsedMap = state.hintsUsed || {};
-      const hintUsedHere = Boolean(hintsUsedMap[q.id]);
+      const hasClue = Boolean(extractContextClue(q));
+      const hintUsedHere = hasClue && Boolean(hintsUsedMap[q.id]);
 
       const d1 = $('#deckSheet1'), d2 = $('#deckSheet2');
       const remAfter = questions.length - 1 - state.current;
@@ -5608,7 +5777,7 @@
         }
       }
 
-      $('.eyebrow').textContent = (uiPrefs.isRetryMode ? '· 錯題再戰' : state.practice ? '· 即時檢討模式' : '· 一次完成模式');
+      $('.eyebrow').textContent = (state.retryOf ? '· 錯題再戰' : state.practice ? '· 即時檢討模式' : '· 一次完成模式');
       const topFill = $('#topProgressFill');
       if (topFill?.style) topFill.style.width = `${pct}%`;
 
@@ -5636,7 +5805,7 @@
 
       const hintBtn = $('#hintBtn');
       if (hintBtn) {
-        if (quota === 0) {
+        if (quota === 0 || !hasClue) {
           hintBtn.classList.add('hidden');
         } else {
           hintBtn.classList.remove('hidden');
@@ -5661,15 +5830,15 @@
       const callout = $('#hintCallout');
       if (callout) {
         callout.classList.toggle('hidden', !hintUsedHere);
-        if (hintUsedHere) $('#hintCalloutText').textContent = buildNonSpoilerHint(q);
+        if (hintUsedHere) $('#hintCalloutText').textContent = '觀察題幹中標示的原文線索。';
       }
 
       $('#flagBtn').textContent = state.flags[q.id] ? '★' : '☆';
       $('#flagBtn').setAttribute('aria-pressed', String(Boolean(state.flags[q.id])));
       $('#prevBtn').disabled = state.current === 0;
       $('#nextBtn').innerHTML = state.current === questions.length - 1
-        ? '前往交卷 <span class="enter-keycap">Enter ↵</span>'
-        : '下一題 <span class="enter-keycap">Enter ↵</span>';
+        ? '前往交卷 <span class="enter-keycap">→</span>'
+        : '下一題 <span class="enter-keycap">→</span>';
 
       $('#numberGrid').innerHTML = questions.map((item, i) => {
         const answer = state.answers[item.id];
@@ -5830,7 +5999,7 @@
 
     function showResults() {
       const correct = questions.filter(q => state.answers[q.id] === q.answer).length;
-      let run = 0, maxStreak = uiPrefs.bestStreak;
+      let run = 0, maxStreak = state.bestStreak || 0;
       for (const q of questions) {
         if (state.answers[q.id] === q.answer) { run++; maxStreak = Math.max(maxStreak, run); }
         else run = 0;
@@ -5860,10 +6029,14 @@
       }
 
       const retryBtn = $('#retryMistakesBtn');
+      $('#backFromRetryResult').classList.toggle('hidden', !state.retryOf);
+      $('#restartBtn').classList.toggle('hidden', Boolean(state.retryOf));
       if (retryBtn) {
-        if (reviews.length) {
-          retryBtn.textContent = `針對待複習題再戰（${reviews.length} 題）`;
-          retryBtn.onclick = () => start(true, reviews);
+        retryBtn.classList.toggle('hidden', Boolean(state.retryOf));
+        if (!state.retryOf && reviews.length) {
+          const saved = resumableRetry(state);
+          retryBtn.textContent = saved ? '繼續錯題再戰' : `針對待複習題再戰（${reviews.length} 題）`;
+          retryBtn.onclick = () => startRetry(reviews);
         } else {
           retryBtn.textContent = '滿分通關！再練一輪';
           retryBtn.onclick = () => $('#restartBtn').click();
@@ -5894,7 +6067,7 @@
       $('#downloadMistakesBtn').disabled = !reviews.length || Boolean($('#downloadMistakesBtn').dataset.exporting);
       $('#downloadPdfBtn').disabled = !reviews.length || Boolean($('#downloadPdfBtn').dataset.exporting);
       $('#exportStatus').textContent = '';
-      $('#resultReason').textContent = state.reason === 'timeout' ? '作答時間結束，系統已自動交卷。' : '已完成交卷。';
+      $('#resultReason').textContent = state.retryOf ? '已完成錯題再戰。' : state.reason === 'timeout' ? '作答時間結束，系統已自動交卷。' : '已完成交卷。';
       $('#reviewFilters').value = 'all';
       $('#mistakeList').replaceChildren(...reviews.map(q => renderReviewCard(q, questions.indexOf(q), snapshot)));
       if (!reviews.length) $('#mistakeList').innerHTML = '<div class="empty-mistakes">全部答對，也沒有標記題。已完成本次測驗！</div>';
@@ -5980,6 +6153,9 @@
         $('#hintQuotaPresets').querySelectorAll('.preset-pill').forEach(b => b.classList.toggle('active', Number(b.dataset.quota) === val));
       };
       $('#hintQuotaPresets').querySelectorAll('.preset-pill').forEach(b => b.onclick = () => applyQuota(Number(b.dataset.quota)));
+      document.querySelectorAll('[name="quizMode"]').forEach(input => {
+        input.onchange = () => applyQuota(input.value === 'instant' ? 3 : 0);
+      });
       $('#customHintQuota').oninput = e => {
         const v = Math.max(0, Math.min(50, parseInt(e.target.value, 10) || 0));
         uiPrefs.hintQuota = v;
@@ -6019,6 +6195,8 @@
         speakEnglish(c !== undefined ? q.text.replace(/_{3,}/, q.options[c]) : q.text, $('#speakBtn'));
       };
       $('#hintBtn').onclick = useContextHint;
+      $('#backFromRetryExam').onclick = returnToOriginalResult;
+      $('#backFromRetryResult').onclick = returnToOriginalResult;
 
       $('#agCollapseBtn').onclick = () => { uiPrefs.dockCollapsed = true; $('#agDock').classList.add('is-collapsed'); };
       $('#agExpandPill').onclick = () => { uiPrefs.dockCollapsed = false; $('#agDock').classList.remove('is-collapsed'); };
@@ -6046,10 +6224,30 @@
       $('#downloadCertPngBtn').onclick = downloadCertificatePng;
     }
 
+    function handleQuizKeydown(event) {
+      if (!state || state.status !== 'active' || $('#examView').classList.contains('hidden') || document.querySelector('dialog[open]')
+          || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat
+          || event.target?.closest?.('input,textarea,select,[contenteditable]')) return;
+      const key = event.key.toLowerCase();
+      if (key === 'enter' && event.target?.closest?.('button,a[href],summary,[role="button"]')) return;
+      if (!['enter', '1', '2', '3', '4', 'arrowright', 'arrowleft', 'f', 'h', 's', 'm'].includes(key)) return;
+      event.preventDefault();
+      if (key === 'enter' || key === 'arrowright') goNext();
+      else if (key >= '1' && key <= '4') chooseAnswer(Number(key) - 1);
+      else if (key === 'arrowleft') goTo(state.current - 1);
+      else if (key === 'f') $('#flagBtn').click();
+      else if (key === 'h') useContextHint();
+      else if (key === 's') $('#speakBtn').click();
+      else if (key === 'm') {
+        uiPrefs.dockCollapsed = !uiPrefs.dockCollapsed;
+        $('#agDock').classList.toggle('is-collapsed', uiPrefs.dockCollapsed);
+      }
+    }
+
     async function initialize() {
       $('#startBtn').disabled = true;
       try {
-        ({ examConfig, questionPool } = JSON.parse($('#quizData').textContent));
+        ({ examConfig, questionPool, hintClues = {} } = JSON.parse($('#quizData').textContent));
         validateQuestionPool(questionPool);
         if (!examConfig || typeof examConfig.topic !== 'string' || !examConfig.topic.trim() || typeof examConfig.focus !== 'string' || [...examConfig.focus].length > 20) throw new Error('請填寫測驗主題，並將考點說明控制在 20 字以內。');
         const identity = JSON.stringify({ topic: examConfig.topic, questionPool });
@@ -6126,40 +6324,11 @@
         updateTimeSetting();
         $('#reviewFilters').onchange = filterReviews;
         $('#completePaper').ontoggle = () => { if ($('#completePaper').open) renderCompletePaper(); };
-        document.addEventListener('keydown', event => {
-          if (!state || state.status !== 'active' || $('#examView').classList.contains('hidden') || document.querySelector('dialog[open]') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat || event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
-          if (event.key === 'Enter') {
-            if (event.target?.closest?.('.topbar, .ag-dock, .question-tools')) return;
-            event.preventDefault();
-            goNext();
-          } else if (['1', '2', '3', '4'].includes(event.key)) {
-            event.preventDefault();
-            chooseAnswer(+event.key - 1);
-          } else if (event.key === 'ArrowRight') {
-            event.preventDefault();
-            goNext();
-          } else if (event.key === 'ArrowLeft') {
-            event.preventDefault();
-            goTo(state.current - 1);
-          } else if (event.key.toLowerCase() === 'f') {
-            event.preventDefault();
-            $('#flagBtn').click();
-          } else if (event.key.toLowerCase() === 'h') {
-            event.preventDefault();
-            useContextHint();
-          } else if (event.key.toLowerCase() === 's') {
-            event.preventDefault();
-            $('#speakBtn').click();
-          } else if (event.key.toLowerCase() === 'm') {
-            event.preventDefault();
-            uiPrefs.dockCollapsed = !uiPrefs.dockCollapsed;
-            $('#agDock').classList.toggle('is-collapsed', uiPrefs.dockCollapsed);
-          }
-        });
+        document.addEventListener('keydown', handleQuizKeydown);
         document.addEventListener('visibilitychange', updateTimer);
         window.addEventListener('pageshow', updateTimer);
         window.addEventListener('storage', event => {
-          if (event.key === storageKey && state?.status === 'active') {
+          if (event.key === attemptStorageKey(state) && state?.status === 'active') {
             storageAvailable = false;
             $('#saveText').textContent = '其他分頁已更新進度';
             $('#storageNotice').textContent = '另一個分頁已更新本份測驗。本分頁可完成並下載結果，後續進度只保留在此分頁。';

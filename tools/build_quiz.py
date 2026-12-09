@@ -8,6 +8,26 @@ from release_contract import check_framework
 DATA = re.compile(r'(<script id="quizData" type="application/json">)([\s\S]*?)(</script>)')
 
 
+def hint_clues(bank):
+    """Export literal, reviewed stem excerpts without exposing the explanations."""
+    items = {item['questionId']: item for item in bank['items']}
+    clues = {}
+    for question in bank['questions']:
+        item = items[question['id']]
+        stem = question['text']
+        if bank.get('bankSchemaVersion') == '4.3.1':
+            candidates = (span['quote'] for span in item['clueSpans']
+                          if stem[span['start']:span['end']] == span['quote'])
+        else:
+            candidates = (part.strip() for part in re.split(r';|\s+\|\s+', item['decisiveClue']))
+        answer = question['options'][question['answer']].casefold()
+        clue = max((quote for quote in candidates if quote and '_' not in quote
+                    and quote in stem and answer not in quote.casefold()), key=len, default='')
+        if clue:
+            clues[str(question['id'])] = clue
+    return clues
+
+
 def build(bank, template):
     report = validate(bank)
     if not report['passed']:
@@ -16,7 +36,7 @@ def build(bank, template):
     if len(matches) != 1:
         raise ValueError('Framework must contain exactly one quizData block')
     check_framework(template)
-    payload = {'examConfig': bank['examConfig'], 'questionPool': bank['questions']}
+    payload = {'examConfig': bank['examConfig'], 'questionPool': bank['questions'], 'hintClues': hint_clues(bank)}
     encoded = json.dumps(payload, ensure_ascii=False, indent=2)
     for char, escaped in [('<', '\\u003c'), ('\u2028', '\\u2028'), ('\u2029', '\\u2029')]:
         encoded = encoded.replace(char, escaped)

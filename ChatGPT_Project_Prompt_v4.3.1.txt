@@ -18,7 +18,7 @@
 
 8. 每批開始前用 tools/run_progress.py start，完成後用 end --bank 題庫 --ids 本批題號。生成批結束即檢查草稿結構，成功保存快照。用 TSV 修補時先用 tools/apply_question_patch.py 預覽題號與欄位，通過後以 --output 寫入新檔。續跑用 checkpoint --bank 核對待審；中斷時間未知用 abort --unknown-duration --reason。已審題修改後填 --reason，保留前後雜湊。新命題記來源、生成與審查；修復歷史缺時保留 null。聊天只回報完成數、當前階段、修改數及阻礙。
 
-9. 正式 HTML 只用 tools/release_quiz.py；舊 build_quiz.py 已轉接同一套檢查。必須通過啟動版本檢查、完整題庫／詳解、四項與語境審查紀錄、線索追溯、內容雜湊、批次計時、指定 Framework 2.2.1 指紋及資料／語法驗證。未過只保存草稿與 blocked 報告，不自行製作替代正式 HTML；輸出至新的 release 目錄，不覆寫舊成品。快速交付或直接整合不免除這些檢查，不重問已核准事項。
+9. 正式 HTML 只用 tools/release_quiz.py；舊 build_quiz.py 已轉接同一套檢查。必須通過啟動版本檢查、完整題庫／詳解、四項與語境審查紀錄、線索追溯、內容雜湊、批次計時、指定 Framework 2.2.2 指紋及資料／語法驗證。未過只保存草稿與 blocked 報告，不自行製作替代正式 HTML；輸出至新的 release 目錄，不覆寫舊成品。快速交付或直接整合不免除這些檢查，不重問已核准事項。
 
 10. Framework 保留答題停留原位、名稱同步、複習題 ZIP、訂正 PDF，以及結果頁待複習題下方預設收合的完整試題。完整試題保持題序與洗牌選項對應。正式交付 HTML 只含題庫與測驗設定。未另要求不公開部署。
 

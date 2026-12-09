@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from build_quiz import build
+from build_quiz import DATA, build
 from finalize_bank import answer_positions, finalize
 from preflight import check, initialize, write_json
 from record_review import record
@@ -120,6 +120,10 @@ class ReleaseTests(unittest.TestCase):
         item['clueInference'] = 'Separately labeled inference in a unit-test fixture.'
         bank = record(bank, [1], 'unit-test fixture')
         self.assertTrue(validate(bank, require_release=True)['passed'])
+        html, _ = build(bank, FRAMEWORK.read_bytes().decode('utf-8'))
+        payload = json.loads(DATA.search(html).group(2))
+        self.assertEqual(payload['hintClues']['1'], 'cannot close the shirt')
+        self.assertEqual(payload['questionPool'], bank['questions'])
 
     def test_clue_offsets_are_derived_not_hand_counted(self):
         bank = fixture_bank(); bank['items'][0]['clueQuotes'] = ['on the front', 'cannot close the shirt']

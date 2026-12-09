@@ -33,9 +33,9 @@
     "context difficulty",
     "browser interactions"
   ],
-  "frameworkSha256": "05c4858dcb80e64dc031e78dab2474a8f6912cbf27289b39aac28b65024428bc",
+  "frameworkSha256": "ad59860692b3bf4cf6f19c571e253517bae7ef64acc5f2c7887d0cbbbdbf834f",
   "bankSha256": "c73a5b3dac22603217d186c45f7c8fa9ba6a924c5631cee6ab3c906cf8ab356d",
-  "htmlSha256": "8c242c859eb16986f3a06edf108b4d781ba68cec9f0642a6709fcc28caf3fdc2",
+  "htmlSha256": "0f1b70dc65400322f2cbebd11f6194c8684aa500bcb7c993823eeba2272bc9ca",
   "embeddedDataExact": true,
   "frameworkOutsideDataExact": true
 }

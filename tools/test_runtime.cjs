@@ -11,7 +11,7 @@ const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].filte
 const runtime = scripts.map(m => m[2]).join('\n').replace('const ready = Promise.resolve().then(initialize);', '');
 let passed = 0;
 
-function fixture() {
+function fixture(storage = new Map()) {
   const nodes = new Map(), calls = [];
   class Element {
     constructor(tag = 'div') {
@@ -53,7 +53,6 @@ function fixture() {
   }
   for (const m of html.matchAll(/\bid="([^"]+)"/g)) { const node = new Element(); node.id = m[1]; }
   nodes.get('#timer').parentElement = new Element();
-  const storage = new Map();
   const document = {
     title:'',
     querySelector(selector) {
@@ -77,7 +76,7 @@ function fixture() {
     localStorage:{getItem:k => storage.get(k) ?? null, setItem:(k,v) => storage.set(k,v), removeItem:k => storage.delete(k)},
     payload: structuredClone(payload), calls, Date});
   vm.runInContext(runtime, context);
-  vm.runInContext(`examConfig = payload.examConfig; questionPool = payload.questionPool; bankIdentity = 'test'; storageKey = 'test';`, context);
+  vm.runInContext(`examConfig = payload.examConfig; questionPool = payload.questionPool; hintClues = payload.hintClues; bankIdentity = 'test'; storageKey = 'test';`, context);
   return {context, nodes, calls, window, run: code => vm.runInContext(code, context)};
 }
 
@@ -180,6 +179,63 @@ test('student pages omit quiz download and sharing while retaining review export
   assert.doesNotMatch(html, /data-(?:download|share)-quiz|id="shareDialog"|下載測驗 HTML|分享測驗/);
   assert.match(html, /id="downloadMistakesBtn"/);
   assert.match(html, /id="downloadPdfBtn"/);
+});
+test('hints use literal stem excerpts, respect quota, and never reuse explanations', () => {
+  const f = fixture();
+  configure(f, false, 6);
+  f.run('goTo(4); useContextHint()');
+  assert.equal(f.run('uiPrefs.hintQuota'), 0);
+  assert.equal(f.run('state.hintsUsed'), undefined);
+  f.run('state.hintQuota = 1; useContextHint(); useContextHint()');
+  assert.match(f.nodes.get('#questionText').innerHTML, /<mark class="clue-highlight">close its front<\/mark>/);
+  assert.doesNotMatch(f.nodes.get('#questionText').innerHTML, /button \(up\)/);
+  assert.doesNotMatch(f.nodes.get('#hintCalloutText').textContent, /鈕扣|button/);
+  f.run('goTo(5); useContextHint()');
+  assert.equal(f.run('Object.keys(state.hintsUsed).length'), 1);
+  f.run('state.hintQuota = -1; hintClues[questions[5].id] = "invented clue"; useContextHint()');
+  assert.equal(f.run('Object.keys(state.hintsUsed).length'), 1);
+});
+test('retry and original results survive reload separately and allow return', () => {
+  const storage = new Map();
+  const f = fixture(storage);
+  configure(f, false, 3);
+  f.run('chooseAnswer(questions[0].answer); submit()');
+  const original = storage.get('test');
+  f.nodes.get('#retryMistakesBtn').onclick();
+  f.run('chooseAnswer(questions[0].answer)');
+  const retry = JSON.parse(storage.get('test:retry'));
+  assert.equal(retry.retryOf, JSON.parse(original).attemptId);
+  assert.equal(storage.get('test'), original);
+  f.run('returnToOriginalResult()');
+  assert.equal(f.run('resultSnapshot.correct'), 1);
+
+  const reload = fixture(storage);
+  reload.run('state = JSON.parse(localStorage.getItem(storageKey)); start(false)');
+  assert.equal(reload.nodes.get('#retryMistakesBtn').textContent, '繼續錯題再戰');
+  reload.nodes.get('#retryMistakesBtn').onclick();
+  assert.equal(reload.run('state.attemptId'), retry.attemptId);
+  assert.equal(reload.run('Object.keys(state.answers).length'), 1);
+  reload.run('submit(); returnToOriginalResult()');
+  assert.equal(JSON.parse(storage.get('test:retry')).status, 'submitted');
+  assert.equal(storage.get('test'), original);
+  assert.equal(reload.run('resultSnapshot.correct'), 1);
+});
+test('Enter preserves native button activation and still advances from question text', () => {
+  const f = fixture();
+  configure(f, false, 3);
+  const handle = f.run('handleQuizKeydown');
+  const press = (key, interactive) => {
+    let prevented = false;
+    handle({key, target:{closest: selector => interactive && selector.includes('button') ? {} : null},
+      preventDefault: () => { prevented = true; }});
+    return prevented;
+  };
+  assert.equal(press('Enter', true), false);
+  assert.equal(f.run('state.current'), 0);
+  assert.equal(press('Enter', false), true);
+  assert.equal(f.run('state.current'), 1);
+  assert.equal(press('ArrowRight', true), true);
+  assert.equal(f.run('state.current'), 2);
 });
 fs.writeFileSync(path.join(__dirname, '../output/v4.3/runtime-test-report.json'), JSON.stringify({passed, failed:0,
   environment:'Node VM with DOM doubles', browserVerified:false,

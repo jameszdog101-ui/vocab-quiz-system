@@ -1,6 +1,6 @@
 # Voc. 單字出題系統 v4.3.1
 
-目前使用 v4.3.1 命題流程與 Framework 2.2.1。先讀 [START_HERE.md](START_HERE.md)。舊 v4.3／v4.2 是歷史版本；舊命令與資料不得冒稱通過新版正式交付。
+目前使用 v4.3.1 命題流程與 Framework 2.2.2。先讀 [START_HERE.md](START_HERE.md)。舊 v4.3／v4.2 是歷史版本；舊命令與資料不得冒稱通過新版正式交付。
 
 ## 直接試用
 
