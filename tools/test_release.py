@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from build_quiz import DATA, build
 from finalize_bank import answer_positions, finalize
+from github_snapshot import restore
 from preflight import check, initialize, write_json
 from record_review import record
 from release_contract import ROOT, load_lock, sha256
@@ -59,6 +60,25 @@ def prepare_run(directory, bank=None, repair=True):
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_connector_snapshot_restores_locked_tools_and_rejects_damaged_parts(self):
+        lock, fingerprint = load_lock()
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            snapshot = temp/'input'
+            shutil.copytree(ROOT/'config/github-snapshot', snapshot)
+            output = temp/'tools'
+            with self.assertRaisesRegex(ValueError, 'selected GitHub lock'):
+                restore(snapshot, output, '0'*64)
+            self.assertFalse(output.exists())
+            restored = restore(snapshot, output, fingerprint)
+            self.assertEqual(restored['restoredFiles'], 1 + len(lock['files']))
+            self.assertEqual(check(output)['status'], 'ready')
+            damaged = snapshot/'part-01.txt'
+            damaged.write_bytes(damaged.read_bytes()[1:])
+            with self.assertRaisesRegex(ValueError, 'part SHA-256 mismatch'):
+                restore(snapshot, temp/'invalid', fingerprint)
+            self.assertFalse((temp/'invalid').exists())
+
     def test_preflight_runs_real_tools(self):
         report = check()
         self.assertEqual(report['status'], 'ready', report['errors'])

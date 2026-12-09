@@ -1,6 +1,6 @@
 # v4.3.1 啟動方式
 
-新卷使用 GitHub main 的完整儲存庫，保留目錄結構並記錄取得的 commit。GitHub 是工具與規範的唯一來源。
+新卷使用 GitHub main 同一 commit 的完整鎖定工具與規範，保留目錄結構並記錄 commit。Git 連線受阻時，依 README 用 Connector 取同一提交的文字快照。
 
 1. 將專案指令換成 ChatGPT_Project_Prompt_v4.3.1.txt。
 2. 使用 Python 3.10 以上與 Node.js；不需安裝 npm 套件。

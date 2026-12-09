@@ -24,6 +24,20 @@
 
 GitHub 是工具與規範的唯一來源，專案來源保留 ALCAS V2 等教材。GitHub 無法取得而本次尚未驗證完整副本時，保留進度及錯誤並暫停，專案上傳的 ZIP 不可作工具備援。
 
+### GitHub Connector 取檔
+
+當 Git 連線受阻，先固定 GitHub `main` 的 commit。透過 Connector 從同一 commit 取 `tools/github_snapshot.py`、`config/release-lock.json` 的原始內容，以及 `config/github-snapshot/manifest.json` 與清單指定的全部 `part-*.txt`。將快照清單與各分段放在同一資料夾。用原始鎖檔算出 SHA-256，再在 Python 執行環境還原到新目錄：
+
+```powershell
+python github_snapshot.py restore snapshot-input voc-tools --lock-sha256 ORIGINAL_LOCK_SHA256
+cd voc-tools
+python tools/preflight.py
+```
+
+還原工具會先核對分段、原始鎖檔和每份鎖定檔案的雜湊。缺段時重新從 GitHub 取該段，回傳長度有限時可按行分次取得同一段。若 Connector 無法把完整原文交給 Python，保留已取得的資料並回報缺段。可直接連 GitHub 的環境則使用同一 commit 的 checkout。
+
+維護工具或規範並更新工具鎖後，以 `python tools/github_snapshot.py pack . config/github-snapshot` 更新快照，並將快照和工具鎖放在同一提交。
+
 ## 建置與驗證
 
 Python 3.10 以上工具僅用標準函式庫，語法檢查與邏輯測試另用 Node.js，無需安裝 npm 套件。新卷從 GitHub main 取用完整工具，記錄 commit，確認 `preflight` 通過與新版 `run_progress.py` 支援 `--reviewer`、`--next-stage`、`--brief`，再開始命題：

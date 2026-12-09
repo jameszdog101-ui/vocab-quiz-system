@@ -1,0 +1,136 @@
+{
+  "format": 1,
+  "lockSha256": "ad3834c695826c03133a88334bb5a6403da8287ce63e1e056cfc2c26e73b76c8",
+  "files": [
+    {
+      "path": "config/release-lock.json",
+      "size": 2978
+    },
+    {
+      "path": "START_HERE.md",
+      "size": 1434
+    },
+    {
+      "path": "ChatGPT_Project_Prompt_v4.3.1.txt",
+      "size": 6901
+    },
+    {
+      "path": "單字自動命題_RAG_v4.3.1_啟動檢查與正式交付.md",
+      "size": 21898
+    },
+    {
+      "path": "CEFR_英文單字四選一命題清單.md",
+      "size": 8443
+    },
+    {
+      "path": "output/v4.3/Voc_System_v2.2_Framework.html",
+      "size": 135300
+    },
+    {
+      "path": "tools/build_quiz.py",
+      "size": 2418
+    },
+    {
+      "path": "tools/finalize_bank.py",
+      "size": 4895
+    },
+    {
+      "path": "tools/lexical_cache.py",
+      "size": 2112
+    },
+    {
+      "path": "tools/migrate_ivy_u25.py",
+      "size": 12642
+    },
+    {
+      "path": "tools/preflight.py",
+      "size": 5368
+    },
+    {
+      "path": "tools/record_review.py",
+      "size": 1828
+    },
+    {
+      "path": "tools/release_contract.py",
+      "size": 4875
+    },
+    {
+      "path": "tools/release_quiz.py",
+      "size": 9939
+    },
+    {
+      "path": "tools/render_review.py",
+      "size": 2313
+    },
+    {
+      "path": "tools/run_progress.py",
+      "size": 13065
+    },
+    {
+      "path": "tools/test_release.py",
+      "size": 29527
+    },
+    {
+      "path": "tools/test_tools.py",
+      "size": 7231
+    },
+    {
+      "path": "tools/validate_bank.py",
+      "size": 15031
+    },
+    {
+      "path": "tools/test_runtime.cjs",
+      "size": 14599
+    },
+    {
+      "path": "README.md",
+      "size": 8627
+    },
+    {
+      "path": "tools/apply_question_patch.py",
+      "size": 5427
+    },
+    {
+      "path": "tools/github_snapshot.py",
+      "size": 5384
+    }
+  ],
+  "parts": [
+    {
+      "name": "part-01.txt",
+      "sha256": "2633fa7b668350674c861c9e45676e601e5c1fc08da85ea100d3255d03783d49"
+    },
+    {
+      "name": "part-02.txt",
+      "sha256": "56e41489077b2639ff314f3ad4c7f98e339ec95d2c810376b2f2d104b9c8317d"
+    },
+    {
+      "name": "part-03.txt",
+      "sha256": "e66f2b4435ddd09b15e1cadcddc5438e0336d4fb6bc7101d8b22ae8e6ae5ddc0"
+    },
+    {
+      "name": "part-04.txt",
+      "sha256": "da5e718566ba472a095c7b77efb0a5500dca148c1b0ecebce0091f4935a814f9"
+    },
+    {
+      "name": "part-05.txt",
+      "sha256": "84cd174d6e5092571e7513ca4f7cab2789af6c156ff510cd7befddc5e5310ef4"
+    },
+    {
+      "name": "part-06.txt",
+      "sha256": "15bf04a52e60c6ad5412a1e6484095225f6fb861130f2c37ef5758e71abee192"
+    },
+    {
+      "name": "part-07.txt",
+      "sha256": "d950b3c9387c0ef8aed31f0f2e7d9a85862923c48bf5f0be5b07b1ed35f81804"
+    },
+    {
+      "name": "part-08.txt",
+      "sha256": "d9f96739c7e157097712868fd6ee5b7448c04192b805ac5b0bbf5c1c7e4a3e66"
+    },
+    {
+      "name": "part-09.txt",
+      "sha256": "4acbf63a65eb954a5ad7f21b80c955fd8ee38472b2026f502cfa505ca9dd7a09"
+    }
+  ]
+}

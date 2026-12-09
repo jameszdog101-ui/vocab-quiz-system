@@ -147,7 +147,7 @@ python tools/run_progress.py progress.json checkpoint --bank bank.json
 
 ### 10.1 命題前先確認可執行環境
 
-GitHub 是工具與規範的唯一來源。新卷從 GitHub main 取得同一提交的完整目錄（含 config、tools、規範與 Framework），記錄 commit，再執行：
+GitHub 是工具與規範的唯一來源。新卷從 GitHub main 取得同一提交的完整鎖定檔案（含 config、tools、規範與 Framework）。Git 連線受阻時，依 README 用 Connector 取同一提交的文字快照並驗證還原。記錄 commit，再執行：
 
 ```powershell
 python tools/preflight.py --run-dir runs/ivy-u26-repair --run-id ivy-u26-repair --repair-reason "接續已核准 U26 草稿；舊階段計時缺失"
