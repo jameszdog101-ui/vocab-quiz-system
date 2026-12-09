@@ -12,7 +12,7 @@
 
 ## ChatGPT 專案改用新版
 
-將專案指令替換為 `ChatGPT_Project_Prompt_v4.3.1.txt`，並提供完整同版本副本：
+將專案指令替換為 `ChatGPT_Project_Prompt_v4.3.1.txt`，並讓出題環境從 GitHub 取得同一提交的完整儲存庫：
 
 - `單字自動命題_RAG_v4.3.1_啟動檢查與正式交付.md`
 - `CEFR_英文單字四選一命題清單.md`
@@ -22,11 +22,11 @@
 
 規範與工具儲存庫：https://github.com/jameszdog101-ui/vocab-quiz-system （main）。
 
-GitHub 檔案同步與 ChatGPT 專案指令分開管理；仍需在 ChatGPT 專案貼上新版 Prompt，並確保能讀取本儲存庫或已上傳的對應檔案。測驗尚未公開部署。
+GitHub 是工具與規範的唯一來源，專案來源保留 ALCAS V2 等教材。GitHub 無法取得而本次尚未驗證完整副本時，保留進度及錯誤並暫停，專案上傳的 ZIP 不可作工具備援。
 
 ## 建置與驗證
 
-Python 3.10 以上工具僅用標準函式庫，語法檢查與邏輯測試另用 Node.js，無需安裝 npm 套件。先確認工具可執行，再開始命題：
+Python 3.10 以上工具僅用標準函式庫，語法檢查與邏輯測試另用 Node.js，無需安裝 npm 套件。新卷從 GitHub main 取用完整工具，記錄 commit，確認 `preflight` 通過與新版 `run_progress.py` 支援 `--reviewer`、`--next-stage`、`--brief`，再開始命題：
 
 ```powershell
 python tools/preflight.py --run-dir runs/new-unit --run-id new-unit
@@ -54,7 +54,7 @@ python tools/run_progress.py runs/new-unit/progress.json end --stage review --ba
 
 ### 接續既有題庫
 
-續跑優先使用與原 checkpoint 工具鎖一致的版本，以保留審查與計時紀錄。若只能使用新工具鎖，另開修復 run，保留舊計時檔。TSV 修補使用 UTF-8，必填 `questionId`，可更新 `text`、`options`、`answer`、`optionChecks`、`translation`、`point`、`summary`。`options`、`answer`、`optionChecks` 使用 JSON。空白儲存格不更新。修改選項或答案時一併提供四筆判斷。
+續跑時從 GitHub 取得與原 checkpoint 工具鎖一致的 commit，以保留審查與計時紀錄。若改以 GitHub 新工具鎖開修復 run，保留舊計時檔。TSV 修補使用 UTF-8，必填 `questionId`，可更新 `text`、`options`、`answer`、`optionChecks`、`translation`、`point`、`summary`。`options`、`answer`、`optionChecks` 使用 JSON。空白儲存格不更新。修改選項或答案時一併提供四筆判斷。
 
 ```powershell
 python tools/apply_question_patch.py bank.json changes.tsv
@@ -63,7 +63,7 @@ python tools/apply_question_patch.py bank.json changes.tsv --output bank-patched
 
 先檢查預覽回報的題號與欄位，再指定新輸出路徑。驗證通過後，將新副本用作工作題庫。題目改動後，該題會回到待審。
 
-使用舊工具版本時，可依原本分開的命令定稿與記錄審查。正式發布命令相同。
+以下分開命令適用於從 GitHub 取回原始提交、續跑同工具鎖的既有題庫。新卷使用上一節的批次命令。
 
 ```powershell
 python tools/preflight.py --run-dir runs/ivy-u26-repair --run-id ivy-u26-repair --repair-reason "接續已核准草稿，舊計時未知"

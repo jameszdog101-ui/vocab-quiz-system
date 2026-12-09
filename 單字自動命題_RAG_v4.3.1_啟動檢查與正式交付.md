@@ -72,7 +72,7 @@ A1／A2／B1 的正解實際義項 100% 為本級；Pre-A2 為 A1＋A2、Pre-B1 
 
 全卷 A/B/C/D 數差最多 1，不連續三題同答位；避免 ABCD 固定循環，新卷用可重現種子產生平衡隨機答位並保存種子。重排時 `options/notes/optionChecks/answer` 同步。已核定題庫僅改介面時可保留原答位並記警告，學生端仍洗牌。
 
-實際完成本批審查後，用 `run_progress.py end --stage review --bank bank.json --ids 1 2 3 --reviewer 審查者 --brief` 一次產生本批 notes、完整句和字數，並記錄審查憑證及快照。舊版工具可分開使用 finalize_bank.py、record_review.py 與 run_progress.py。既有未規劃答位的題庫如需重排，在正式審查入檔前對全卷使用 `--seed`，同步重排選項與解析。
+實際完成本批審查後，用 `run_progress.py end --stage review --bank bank.json --ids 1 2 3 --reviewer 審查者 --brief` 一次產生本批 notes、完整句和字數，並記錄審查憑證及快照。從 GitHub 取回舊提交續跑同一題庫時，才依該版本分開使用 finalize_bank.py、record_review.py 與 run_progress.py。既有未規劃答位的題庫如需重排，在正式審查入檔前對全卷使用 `--seed`，同步重排選項與解析。
 
 涵蓋率是實際答案／題幹／選項核心詞條聯集÷N，至少 75%，自然可達時以 100% 為目標；與全部目標都作正解分開報告。不重複目標 lemma，完整片語保留整體；重複須有教師核准理由。
 
@@ -147,7 +147,7 @@ python tools/run_progress.py progress.json checkpoint --bank bank.json
 
 ### 10.1 命題前先確認可執行環境
 
-取得本儲存庫完整同版本副本（含 config、tools、規範與 Framework），不只讀 README 或複製 prompt。先執行：
+GitHub 是工具與規範的唯一來源。新卷從 GitHub main 取得同一提交的完整目錄（含 config、tools、規範與 Framework），記錄 commit，再執行：
 
 ```powershell
 python tools/preflight.py --run-dir runs/ivy-u26-repair --run-id ivy-u26-repair --repair-reason "接續已核准 U26 草稿；舊階段計時缺失"
@@ -155,7 +155,7 @@ python tools/preflight.py --run-dir runs/ivy-u26-repair --run-id ivy-u26-repair 
 
 新命題省略 repair-reason。檢查包含 Python、Node、鎖定檔案 SHA-256、Framework 與工具語法及實際 CLI 載入。成功才建立可續跑的 progress.json；失敗保存 preflight.json 的 blocked 原因，不開始大批命題。
 
-無法取得 GitHub 檔案時，只使用已上傳的同版本完整副本或請教師提供工具包。保留原始錯誤、檔案路徑及缺項；不能在沒證據時猜成權限問題。不得自行重寫 Framework、簡化主題庫結構或改用另一版工具。只有教師明確授權變更規格才可另立方案，且須標示差異。
+新卷核對 `run_progress.py` 支援 `--reviewer`、`--next-stage`、`--brief`。無法從 GitHub 取得必要檔案，且本次沒有已驗證的同版 GitHub 副本時，保留原始錯誤、缺項及可續跑進度，暫停受阻階段。專案上傳的 ZIP 不可作工具備援。續跑已核准題庫時從 GitHub 取得原工具鎖對應的 commit。教師指定教材仍為出題資料來源。
 
 config/release-lock.json 鎖定本版規範、工具與 Framework；本輪記錄該 lock 的 SHA-256 與可取得的 Git commit。只有工具維護更新版本時可重製 lock，不得為了繞過檢查而改 lock 或工具。
 

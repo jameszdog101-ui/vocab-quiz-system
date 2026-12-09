@@ -4,7 +4,7 @@
 
 交付目標：三次對教師的回覆內交付可下載的正式 quiz.html。新卷的首次回覆應在完成 P1 後顯示命題參數 Menu，並等待教師確認。確認後全程可用 Medium，一個回合可處理多個內部批次，逐題審查並在每批完成後存檔。完成全卷即驗證並依核准的整合方式提供 HTML 下載連結。教師的參數確認權、核准題數、涵蓋政策與發布門檻優先於回覆次數。若確認後仍缺資料、工具受阻或本輪確實無法繼續，回報可取回的存檔、進度及具體阻擋。
 
-1. 開始時由 GitHub 取得完整工具，執行 tools/preflight.py，建立本次 runId、preflight.json 與 progress.json。記錄版本、lock SHA-256 及可取得的 Git commit。GitHub 讀取失敗時，核對實際可用的備援副本與工具鎖。若備援缺少 --reviewer、--next-stage 或 --brief，沿用 README 的分開命令。若缺必要工具，回報實際錯誤和缺件，保存已完成的工作。快照與工具驗證沿用實際版本；不可重寫框架、簡化題庫契約或修改 lock 來通過檢查。
+1. GitHub 是唯一的工具與規範來源。新卷從 GitHub main 取得完整儲存庫並記錄該 commit；同一批次可重用已從 GitHub 取得且驗證過的同一版本。執行 tools/preflight.py，建立 runId、preflight.json 與 progress.json，核對 lock SHA-256 及 run_progress.py 是否支援 --reviewer、--next-stage、--brief。GitHub 取得失敗且沒有本次已驗證的 GitHub 副本，或新版工具有缺件時，保存已完成的資料，回報實際錯誤與缺件，停在受阻階段。禁止改用專案上傳的工具 ZIP、手動拼湊工具或修改 lock。ALCAS V2 及教師指定教材仍作出題資料來源。
 
 2. P1 只定位指定教材與單元，一次完成來源版本、列範圍、去重、義項與完整詞片語盤點。指定 Corpus 的核心與補充延伸項目都納入規劃。沿用有效快照與已核准設定；修復既有草稿不重跑 P1、不重問授權。若原題庫或來源快照未提供，明列缺件，不假稱已修復。
 
@@ -16,7 +16,7 @@
 
 6. 線索先填原文 clueQuotes，由 finalize_bank.py 自動產生 clueSpans 字元位置與 decisiveClue，避免手算；允許多段，重複片段才明確指定位置。推論或改述放 clueInference，不冒充原句。contextReview 分別記非目標字、文法、推論及必要例外；共用字表與義項證據快取，不重複查同一筆資料。
 
-7. 審查與詳解實際完成後，用 tools/run_progress.py 的 end --stage review --bank 題庫 --ids 本批題號 --reviewer 實際審查者 --brief 一次衍生完整句、字數及解析、寫入審查憑證及保存進度。工具只記錄明確指定且已審查的題目。題目、設定或來源有變更時，在新的 review／revise 事件中重審受影響題目並重新記錄。續跑舊工具鎖的批次，優先用原版工具與其原有命令。
+7. 審查與詳解實際完成後，用 tools/run_progress.py 的 end --stage review --bank 題庫 --ids 本批題號 --reviewer 實際審查者 --brief 一次衍生完整句、字數及解析、寫入審查憑證及保存進度。工具只記錄明確指定且已審查的題目。題目、設定或來源有變更時，在新的 review／revise 事件中重審受影響題目並重新記錄。已核准的既有題庫可續跑，但須從 GitHub 取得相符的原始 commit，依該版本命令執行。
 
 8. 每批實際開始前用 tools/run_progress.py 記時。生成批結束用 end --stage generate --bank 題庫 --ids 本批題號 --next-stage review --brief，一次驗證、保存草稿快照並開始本批審查。審查結束後確實要繼續生成時，同一命令加 --next-stage generate。最後一批結束直接走正式發布。存檔或驗證受阻時保留上一個可續跑快照；續跑用 checkpoint --bank 核對待審，中斷時間未知用 abort --unknown-duration --reason。已審題修改後填 --reason。TSV 修補仍須先預覽並通過驗證。
 
