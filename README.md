@@ -30,18 +30,25 @@ Python 3.10 以上工具僅用標準函式庫，語法檢查與邏輯測試另�
 
 ```powershell
 python tools/preflight.py --run-dir runs/new-unit --run-id new-unit
-python tools/finalize_bank.py --plan 139 --seed new-unit
-# 將 answerPositionPlan 存入 bank.json 的 settings。按 Q1 起算，值 0～3 對應 A～D。
 python tools/run_progress.py runs/new-unit/progress.json start --stage source
 # 實際取得、鎖定並盤點來源後才結束來源階段。
-python tools/run_progress.py runs/new-unit/progress.json end --stage source --next-stage generate --brief
+python tools/run_progress.py runs/new-unit/progress.json end --stage source --brief
+```
+
+P1 結束後，顯示完整命題參數 Menu 並預填建議值。得到教師確認才開始下列命令。教師明確要求「直接出題」、「使用預設設定」，或接續已核准的既有題庫時，可以省略 Menu。
+
+```powershell
+# 139 僅為示例。使用教師核准的題數。
+python tools/finalize_bank.py --plan 139 --seed new-unit
+# 將 answerPositionPlan 存入 bank.json 的 settings。按 Q1 起算，值 0～3 對應 A～D。
+python tools/run_progress.py runs/new-unit/progress.json start --stage generate --brief
 # 本批草稿完成後，驗證、保存草稿快照，並開始審查計時。
 python tools/run_progress.py runs/new-unit/progress.json end --stage generate --bank bank.json --ids 1 2 3 --next-stage review --brief
 # 實際審查、撰寫詳解且標記通過後，定稿、寫入審查憑證與保存進度在同一命令完成。
 python tools/run_progress.py runs/new-unit/progress.json end --stage review --bank bank.json --ids 1 2 3 --reviewer "實際審查者" --brief
 ```
 
-以三次回覆內交付已核准題數的 HTML 為目標。6–8 題是內部批次，可以在同一回合連做多批。只有確實繼續工作時才在審查命令加 `--next-stage generate`。最後一批審查成功就執行正式發布。三次回覆屬交付目標，實際可處理題數取決於本次環境與審查結果。
+以三次回覆內交付已核准題數的 HTML 為目標，教師的參數確認權優先。確認後，6–8 題為一個內部批次，同一回合可接續多批。確實要繼續工作時，在審查命令加 `--next-stage generate`。最後一批審查成功後，依核准的整合方式執行正式發布。
 
 草稿可單獨用 `python tools/validate_bank.py bank.json --draft` 檢查。成功結束批次後，`progress.json` 的 `snapshotPath` 指向最近的題庫快照。續跑時用 `checkpoint --bank bank.json` 列出完成與待審題號。若中斷時點未知，用 `abort --reason "實際原因" --unknown-duration` 留存事件。報表分列完成與已知中止耗時。
 
