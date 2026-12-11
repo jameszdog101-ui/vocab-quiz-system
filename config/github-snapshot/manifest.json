@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "lockSha256": "ad3834c695826c03133a88334bb5a6403da8287ce63e1e056cfc2c26e73b76c8",
+  "lockSha256": "0b4368eeff1103cca2eb35fa08823ad5b5d7a066c2ee21946d464355b5efdc58",
   "files": [
     {
       "path": "config/release-lock.json",
@@ -12,7 +12,7 @@
     },
     {
       "path": "ChatGPT_Project_Prompt_v4.3.1.txt",
-      "size": 6901
+      "size": 7168
     },
     {
       "path": "單字自動命題_RAG_v4.3.1_啟動檢查與正式交付.md",
@@ -84,7 +84,7 @@
     },
     {
       "path": "README.md",
-      "size": 8627
+      "size": 8947
     },
     {
       "path": "tools/apply_question_patch.py",
@@ -98,39 +98,39 @@
   "parts": [
     {
       "name": "part-01.txt",
-      "sha256": "2633fa7b668350674c861c9e45676e601e5c1fc08da85ea100d3255d03783d49"
+      "sha256": "835ec63f3b2fdeb8a8caa0c7c834e03bf4a3b08a183236f1e5a7c6cf8752ddb5"
     },
     {
       "name": "part-02.txt",
-      "sha256": "56e41489077b2639ff314f3ad4c7f98e339ec95d2c810376b2f2d104b9c8317d"
+      "sha256": "5dab86e91ac2ac111d5cfea34bde2ed51c6505b772ce9f3579f0874d135f1a24"
     },
     {
       "name": "part-03.txt",
-      "sha256": "e66f2b4435ddd09b15e1cadcddc5438e0336d4fb6bc7101d8b22ae8e6ae5ddc0"
+      "sha256": "69c1db0df2d6cef844c59e28e866a2af9c0e85ec7e0e9ab8e385174717daed99"
     },
     {
       "name": "part-04.txt",
-      "sha256": "da5e718566ba472a095c7b77efb0a5500dca148c1b0ecebce0091f4935a814f9"
+      "sha256": "8c218e1060afda100d4ac95aaecac76ca3138b9c6ae3df71a66158ad366b0599"
     },
     {
       "name": "part-05.txt",
-      "sha256": "84cd174d6e5092571e7513ca4f7cab2789af6c156ff510cd7befddc5e5310ef4"
+      "sha256": "225744b393c85b3b9b602307b1d5815b26bb292cdd59372423bbbebb97c5ec2a"
     },
     {
       "name": "part-06.txt",
-      "sha256": "15bf04a52e60c6ad5412a1e6484095225f6fb861130f2c37ef5758e71abee192"
+      "sha256": "d6ddbd3eaa1084eaa4238300afd317190a46c535db77808c7462936c9aa145d5"
     },
     {
       "name": "part-07.txt",
-      "sha256": "d950b3c9387c0ef8aed31f0f2e7d9a85862923c48bf5f0be5b07b1ed35f81804"
+      "sha256": "cf1d8e11140c9d81ea46124b149cf0235b5eac362c8175201e5e2aa3a477ba98"
     },
     {
       "name": "part-08.txt",
-      "sha256": "d9f96739c7e157097712868fd6ee5b7448c04192b805ac5b0bbf5c1c7e4a3e66"
+      "sha256": "8884a2d0034669ed3c17b89098251f764441530301e936c9d365c88a8f9444f8"
     },
     {
       "name": "part-09.txt",
-      "sha256": "4acbf63a65eb954a5ad7f21b80c955fd8ee38472b2026f502cfa505ca9dd7a09"
+      "sha256": "d5b8d67dd374d8a6d5b879a9dce736e0337cb9541e1ed996133764d7e522a255"
     }
   ]
 }

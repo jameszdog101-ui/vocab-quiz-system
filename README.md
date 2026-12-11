@@ -34,13 +34,15 @@ cd voc-tools
 python tools/preflight.py
 ```
 
-還原工具會先核對分段、原始鎖檔和每份鎖定檔案的雜湊。缺段時重新從 GitHub 取該段，回傳長度有限時可按行分次取得同一段。若 Connector 無法把完整原文交給 Python，保留已取得的資料並回報缺段。可直接連 GitHub 的環境則使用同一 commit 的 checkout。
+還原工具會先核對分段、原始鎖檔和每份鎖定檔案的雜湊。缺段時重新從 GitHub 取該段，回傳長度有限時可按行分次取得同一段。若 Connector 無法把完整原文交給 Python，保存已取得的資料與缺段紀錄，可帶有效來源快照到能通過驗收的 Codex 工作區接續。可直接連 GitHub 的環境則使用同一 commit 的 checkout。
 
 維護工具或規範並更新工具鎖後，以 `python tools/github_snapshot.py pack . config/github-snapshot` 更新快照，並將快照和工具鎖放在同一提交。
 
 ## 建置與驗證
 
 Python 3.10 以上工具僅用標準函式庫，語法檢查與邏輯測試另用 Node.js，無需安裝 npm 套件。新卷從 GitHub main 取用完整工具，記錄 commit，確認 `preflight` 通過與新版 `run_progress.py` 支援 `--reviewer`、`--next-stage`、`--brief`，再開始命題：
+
+在實際出題環境記錄 GitHub commit、工作目錄、工具鎖與 `status: ready`。此驗收完成後才能正式結案 P1 並顯示參數 Menu。同一工作目錄與 commit 可重用驗證過的副本，換環境或版本時重新驗收。
 
 ```powershell
 python tools/preflight.py --run-dir runs/new-unit --run-id new-unit

@@ -10,7 +10,7 @@
       "sha256": "895ef6650e08def4605f8d1cd2a17d2ea6f196bd694a7a8425de68d1e91fe108"
     },
     "ChatGPT_Project_Prompt_v4.3.1.txt": {
-      "sha256": "17e41e9e87dff01cfb7a9f80ea114e14b8f4d46f9e48197d6f12ad621e50f5b9"
+      "sha256": "b6e498e3108e4611da85a5f6d6f739f0588b092409dfdef26a7b35fed1161e50"
     },
     "單字自動命題_RAG_v4.3.1_啟動檢查與正式交付.md": {
       "sha256": "aa2885b077289dc17950060d3031f9e2d874afa263748607dbda870366624742"
@@ -64,7 +64,7 @@
       "sha256": "0fcf6258fd1188dbe5c2d6612d1d0b5eae9a29a0fd067757415cc3a664af2b03"
     },
     "README.md": {
-      "sha256": "591585e0f65a94f71614a5d3a347c358bbb9d5f700a811cf64a7968695333332"
+      "sha256": "4f3a0040e5ae18aeb0978f7cbec0af44eaf6c1e1519287b203f36af5e54ca9d9"
     },
     "tools/apply_question_patch.py": {
       "sha256": "0aad77ac9d4872212dbac4f023937ef2fbee58bde78d7304944a321bbc73e574"

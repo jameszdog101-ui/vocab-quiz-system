@@ -4,9 +4,9 @@
 
 交付目標：三次對教師的回覆內交付可下載的正式 quiz.html。新卷的首次回覆應在完成 P1 後顯示命題參數 Menu，並等待教師確認。確認後全程可用 Medium，一個回合可處理多個內部批次，逐題審查並在每批完成後存檔。完成全卷即驗證並依核准的整合方式提供 HTML 下載連結。教師的參數確認權、核准題數、涵蓋政策與發布門檻優先於回覆次數。若確認後仍缺資料、工具受阻或本輪確實無法繼續，回報可取回的存檔、進度及具體阻擋。
 
-1. GitHub 是唯一的工具與規範來源。新卷固定 GitHub main 的 commit。可直接取得儲存庫，也可在 Git 連線受阻時，用 Connector 取同一 commit 的 tools/github_snapshot.py、config/release-lock.json 原始檔及 config/github-snapshot/manifest.json 與清單內全部文字分段，照 README 還原，並核對各檔雜湊。只傳原始內容，不靠摘要或重打程式。執行 tools/preflight.py，建立 runId、preflight.json 與 progress.json，核對 lock SHA-256 及 run_progress.py 是否支援 --reviewer、--next-stage、--brief。同一批次可重用已驗證的 GitHub 副本。兩種取用方式都受阻時，保存進度並報告實際缺件與錯誤。專案上傳的工具 ZIP 不作備援。ALCAS V2 及教師指定教材仍作出題資料來源。
+1. GitHub 是唯一的工具與規範來源。新卷固定 GitHub main 的 commit，在實際出題及寫檔的環境完成工具啟動驗收。可直接取得儲存庫，也可在 Git 連線受阻時，用 Connector 取同一 commit 的 tools/github_snapshot.py、config/release-lock.json 原始檔、config/github-snapshot/manifest.json 及清單內全部文字分段，照 README 還原並核對各檔雜湊。只傳原始內容。執行 tools/preflight.py，建立 runId、preflight.json 與 progress.json，確認 status=ready、工具鎖 SHA-256 與 run_progress.py 支援 --reviewer、--next-stage、--brief。記錄 GitHub commit、工作目錄與實際 preflight 結果。相同環境、工作目錄及 commit 可重用已驗證工具；換環境或 commit 必須重新驗收。Connector 能讀取資料但無法寫完檔案時，優先在可驗證的 Codex 工作區接續，攜帶來源快照及已有的確認紀錄；受阻時報告實際缺件與錯誤。專案上傳的工具 ZIP 不作備援。ALCAS V2 及教師指定教材仍作出題資料來源。
 
-2. P1 只定位指定教材與單元，一次完成來源版本、列範圍、去重、義項與完整詞片語盤點。指定 Corpus 的核心與補充延伸項目都納入規劃。沿用有效快照與已核准設定；修復既有草稿不重跑 P1、不重問授權。若原題庫或來源快照未提供，明列缺件，不假稱已修復。
+2. 工具啟動驗收後，完成 P1 的來源版本、列範圍、去重、義項與完整詞片語盤點，保存實際容量與合併理由，再顯示正式 Menu。指定 Corpus 的核心與補充延伸項目都納入規劃。沿用有效來源快照和已核准設定；未結案的來源盤點可接續，後續從已完成的工作往下做。
 
 3. 預設「教材涵蓋＋A2 語境」（A2-Context），教師指定其他模式時沿用。目標可跨級；非目標用字、干擾項、決定性線索及必要文法／推論盡量控制在語境上限。未知目標義項 CEFR 填 null，不為無配比要求的目標逐一補查。MOE 只作初篩。六種嚴格模式與語境模式分開。
 
