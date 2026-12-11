@@ -11,7 +11,7 @@ def render(bank):
     lines = [f'# {bank["examConfig"]["topic"]}｜教師審核稿', '',
              f'共 {len(bank["questions"])} 題；{settings["cefrMode"]}；'
              f'{settings["wordCountMin"]}～{settings["wordCountMax"]} words；最多 {settings["maxSentences"]} 句。', '',
-             '本次為介面與資料格式更新，沿用原題庫內容及既有 AI 語言審查紀錄，未另宣稱完成新一輪獨立語言複審。', '',
+             '本稿依本次題庫產生，逐題列出正解、詳解與教材來源定位。', '',
              '目標詞義未核實 CEFR 者保留待核實；語境審查紀錄與官方級別證據分開。', '']
     for q in bank['questions']:
         item = items[q['id']]; target = vocab[item['targetVocabularyId']]
