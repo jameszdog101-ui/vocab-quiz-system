@@ -83,6 +83,8 @@ def _validate(bank, require_release=False, draft=False, question_ids=None):
     url = cfg.get('publicShareUrl', '')
     check(isinstance(url, str) and (not url or bool(re.match(r'^https?://[^\s]+$', url))), 'invalid publicShareUrl')
     vm, im = {v['id']: v for v in vocab}, {i['questionId']: i for i in items}
+    source_policy = settings.get('optionSourcePolicy')
+    check(source_policy in (None, 'closed', 'material-preferred'), 'invalid optionSourcePolicy')
     whole_bank = planned_count == len(questions) and question_ids is None
     planned_positions = settings.get('answerPositionPlan')
     if planned_positions is not None:
@@ -95,6 +97,8 @@ def _validate(bank, require_release=False, draft=False, question_ids=None):
               'answerPositionPlan is not balanced')
     answer_counts, tier_counts, levels = collections.Counter(), collections.Counter(), collections.Counter()
     coverage, targets, lengths = set(), [], []
+    source_counts, source_totals, grammar = collections.Counter(), collections.Counter(), collections.Counter()
+    grammar_questions = 0
     for q in questions:
         qid = q['id']; item = im[qid]; prefix = f'Q{qid}: '
         if question_ids is not None and qid not in question_ids:
@@ -116,6 +120,29 @@ def _validate(bank, require_release=False, draft=False, question_ids=None):
         check(settings['wordCountMin'] <= count <= settings['wordCountMax'], prefix + f'word count {count} outside range')
         check(sentence_count(sentence) <= settings['maxSentences'], prefix + 'too many sentences')
         checks = item.get('optionChecks')
+        if source_policy:
+            source_totals.update(answers=1, distractors=3)
+            for index, entry in enumerate(checks if isinstance(checks, list) else []):
+                if index >= 4 or not isinstance(entry, dict):
+                    continue
+                role = 'answers' if index == answer else 'distractors'
+                vid = entry.get('vocabularyId')
+                source = vm.get(vid, {}).get('source', {})
+                linked = bool(source.get('title') and source.get('locator'))
+                source_counts[role] += linked
+                if index == answer:
+                    check(linked and vid == item.get('targetVocabularyId'), prefix + 'correct option must reference its corpus sense')
+                elif source_policy == 'closed' or vid is not None:
+                    check(linked, prefix + f'option {index + 1} must reference a located corpus sense')
+                else:
+                    approval = entry.get('teacherApproval')
+                    check(isinstance(approval, str) and bool(approval.strip()), prefix + f'option {index + 1} requires recorded teacher approval')
+            structures = item.get('grammarStructures', [])
+            valid_structures = isinstance(structures, list) and all(isinstance(label, str) and label.strip() for label in structures)
+            check(valid_structures, prefix + 'grammarStructures must contain structure names')
+            if valid_structures:
+                grammar.update(set(structures))
+                grammar_questions += bool(structures)
         has_release_contract = require_release or bank.get('bankSchemaVersion') == '4.3.1'
         if draft or not has_release_contract:
             check(option_checks_valid(checks, answer), prefix + 'four specific option judgments are required')
@@ -202,6 +229,10 @@ def _validate(bank, require_release=False, draft=False, question_ids=None):
         warnings.append('answer positions repeat every four questions; runtime options are shuffled')
     return {'passed': not errors, 'questionCount': len(questions), 'errors': errors, 'warnings': warnings,
             'answerCounts': counts, 'tierCounts': dict(tier_counts), 'coverage': len(coverage)/len(vocab),
+            'targetCoverage': len(set(targets))/len(vocab),
+            **({'optionSourceCoverage': {role: {'linked': source_counts[role], 'total': source_totals[role]}
+                                         for role in ('answers', 'distractors')},
+                'grammarQuestions': grammar_questions, 'grammarDistribution': dict(sorted(grammar.items()))} if source_policy else {}),
             'targetSenseLevels': dict(levels), 'wordCountRange': [min(lengths), max(lengths)] if lengths else [],
             'notVerifiedByCode': ['semantic uniqueness', 'CEFR evidence validity', 'context difficulty', 'browser interactions']}
 

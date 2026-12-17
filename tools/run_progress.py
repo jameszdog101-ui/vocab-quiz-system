@@ -40,6 +40,37 @@ def update(path, action, stage=None, bank=None, ids=None, reason='', run_id=None
         return _update(path, action, stage, bank, ids, reason, run_id, unknown_duration, reviewer, next_stage)
 
 
+def inspect_resume(path, bank):
+    """Read a batch checkpoint afresh without changing the bank, timers or receipt."""
+    with progress_lock(path):
+        progress = json.loads(path.read_bytes())
+        receipt = json.loads((path.parent / 'preflight.json').read_bytes())
+        _, lock_hash = load_lock()
+        if (progress.get('schemaVersion') != 2 or receipt.get('status') != 'ready'
+                or receipt.get('lockSha256') != lock_hash or progress.get('preflightLockSha256') != lock_hash):
+            raise ValueError('Resume requires preflight and progress from the current toolkit')
+        raw = bank.read_bytes()
+        fingerprint = sha256(raw)
+        snapshot_path = f'snapshots/{fingerprint}.json'
+        if (progress.get('bankSha256') != fingerprint or progress.get('snapshotPath') != snapshot_path
+                or (path.parent / snapshot_path).read_bytes() != raw):
+            raise ValueError('Bank, progress and saved snapshot do not match')
+        data = json.loads(raw.decode('utf-8-sig'))
+        planned = data['settings']['questionCount']
+        existing = {question['id'] for question in data['questions']}
+        reviewed = set(progress['completedQuestionIds'])
+        pending = set(progress['pendingQuestionIds'])
+        all_ids = set(range(1, planned + 1))
+        if reviewed & pending or reviewed | pending != existing or not existing <= all_ids:
+            raise ValueError('Checkpoint question IDs do not match the bank or plan')
+        missing = all_ids - existing
+        active = (progress.get('activeStage') or {}).get('stage')
+        next_stage = active or ('review' if pending else 'generate' if missing else 'release')
+        return {'runId': progress['runId'], 'bankSha256': fingerprint, 'snapshotPath': snapshot_path,
+                'completedQuestionIds': sorted(reviewed), 'pendingReviewQuestionIds': sorted(pending),
+                'missingQuestionIds': sorted(missing), 'activeStage': active, 'nextStage': next_stage}
+
+
 def _update(path, action, stage, bank, ids, reason, run_id, unknown_duration, reviewer, next_stage):
     data = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {
         'schemaVersion': 1, 'runId': run_id or now(), 'createdAt': now(),
@@ -194,7 +225,7 @@ def _update(path, action, stage, bank, ids, reason, run_id, unknown_duration, re
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('path', type=Path)
-    ap.add_argument('action', choices=['start', 'end', 'abort', 'checkpoint'])
+    ap.add_argument('action', choices=['start', 'end', 'abort', 'checkpoint', 'resume'])
     ap.add_argument('--stage', choices=STAGES)
     ap.add_argument('--bank', type=Path)
     ap.add_argument('--ids', type=int, nargs='*')
@@ -206,6 +237,11 @@ if __name__ == '__main__':
     ap.add_argument('--brief', action='store_true', help='Omit repeated question ID lists and timing details')
     args = ap.parse_args()
     try:
+        if args.action == 'resume':
+            if args.bank is None:
+                raise ValueError('Resume requires --bank')
+            print(json.dumps(inspect_resume(args.path, args.bank), ensure_ascii=False))
+            raise SystemExit(0)
         data = update(args.path, args.action, args.stage, args.bank, args.ids, args.reason,
                       args.run_id, args.unknown_duration, reviewer=args.reviewer, next_stage=args.next_stage)
     except (OSError, ValueError, KeyError, TypeError) as exc:

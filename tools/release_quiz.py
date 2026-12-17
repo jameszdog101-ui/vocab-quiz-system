@@ -6,6 +6,7 @@ import os
 import subprocess
 import tempfile
 from pathlib import Path
+from zipfile import BadZipFile, ZipFile
 
 from preflight import check, write_json
 from release_contract import sha256
@@ -62,11 +63,32 @@ def browser_record(path=None, unverified_reason=''):
                 raise ValueError('Browser passed report requires named checks, tester and test date')
         elif not data.get('reason'): raise ValueError('Unverified browser report requires a reason')
         return data
-    if not unverified_reason.strip(): raise ValueError('Provide browser report or an explicit --browser-unverified-reason')
+    if not unverified_reason.strip(): unverified_reason = 'Routine browser interaction testing is disabled'
     return {'status': 'not_run', 'reason': unverified_reason, 'verified': False}
 
 
-def release(bank_path, framework_path, destination, progress_path, browser_path=None, unverified_reason=''):
+def export_record(path, html_sha):
+    report = json.loads(path.read_text(encoding='utf-8'))
+    if report.get('htmlSha256') != html_sha or not report.get('testedAt') or not report.get('engine') or report.get('errors'):
+        raise ValueError('Export evidence does not match this HTML or lacks engine/date')
+    for kind, name in [('pdf', '錯題訂正.pdf'), ('zip', 'review-questions.zip')]:
+        artifact = path.parent / name
+        raw = artifact.read_bytes()
+        if report.get('artifacts', {}).get(kind) != sha256(raw):
+            raise ValueError(f'{kind.upper()} export fingerprint mismatch')
+        if kind == 'pdf' and not (raw.startswith(b'%PDF-') and raw.rstrip().endswith(b'%%EOF') and b'/Type /Page\n' in raw):
+            raise ValueError('PDF export is not a complete single-question PDF')
+        if kind == 'zip':
+            with ZipFile(artifact) as archive:
+                if archive.namelist() != ['review-question-1.jpg'] or archive.testzip():
+                    raise ValueError('ZIP export must contain one intact review image')
+                image = archive.read('review-question-1.jpg')
+                if not (image.startswith(b'\xff\xd8') and image.endswith(b'\xff\xd9')):
+                    raise ValueError('ZIP review entry is not a complete JPEG')
+    return {**report, 'status': 'passed'}
+
+
+def release(bank_path, framework_path, destination, progress_path, browser_path=None, unverified_reason='', *, export_path=None):
     destination = destination.resolve()
     status_path = progress_path.parent/'release-status.json'
     report = {'version': '4.3.1', 'state': 'blocked', 'errors': []}
@@ -92,13 +114,18 @@ def release(bank_path, framework_path, destination, progress_path, browser_path=
         template = framework_path.read_bytes().decode('utf-8-sig')
         from build_quiz import build
         result, _ = build(bank, template)  # Also checks the immutable Framework fingerprint.
+        html_sha = sha256(result.encode('utf-8'))
+        if export_path is None and progress.get('historyMode') != 'repair':
+            raise ValueError('New quiz requires PDF and ZIP export evidence (--export-report)')
+        report['quizExports'] = export_record(export_path, html_sha) if export_path else {'status': 'not_run'}
         if browser['status'] == 'passed':
             expected = {'bankSha256': sha256(raw), 'frameworkSha256': sha256(template.encode('utf-8')),
-                        'htmlSha256': sha256(result.encode('utf-8'))}
+                        'htmlSha256': html_sha}
             if any(browser.get(k) != value for k, value in expected.items()):
                 raise ValueError('Browser report does not match this bank/framework/HTML')
         report.update(state='validated', bankSha256=sha256(raw), frameworkSha256=sha256(template.encode('utf-8')),
-                      runId=progress['runId'], lockSha256=preflight['lockSha256'], browser=browser,
+                      runId=progress['runId'], lockSha256=preflight['lockSha256'],
+                      toolkitRelease=preflight.get('toolkitRelease'), browser=browser,
                       embeddedDataExact=True, frameworkOutsideDataExact=True)
         write_json(status_path, report)
         update(progress_path, 'start', stage='export'); stage = 'export'
@@ -117,7 +144,7 @@ def release(bank_path, framework_path, destination, progress_path, browser_path=
                 subprocess.run(['node', '--check', str(js_path)], capture_output=True, text=True, timeout=30, check=True)
             update(progress_path, 'end', stage='verify', bank=bank_path); stage = None
             report.update(state='released', browserVerified=browser['status'] == 'passed',
-                          label='released' if browser['status'] == 'passed' else 'released-browser-unverified',
+                          label='released' if export_path or browser['status'] == 'passed' else 'released-browser-unverified',
                           javaScriptSyntax='passed',
                           artifacts={p.name: sha256(p.read_bytes()) for p in staging.iterdir()})
             write_json(staging/'release.json', report)
@@ -127,7 +154,7 @@ def release(bank_path, framework_path, destination, progress_path, browser_path=
         report['outputDirectory'] = str(destination)
         write_json(status_path, report)
         return report
-    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, BadZipFile, subprocess.SubprocessError) as exc:
         if stage:
             try: update(progress_path, 'abort', stage=stage, reason=str(exc))
             except (OSError, ValueError): pass
@@ -143,10 +170,11 @@ def main():
     ap.add_argument('--progress', type=Path, required=True)
     ap.add_argument('--browser-report', type=Path)
     ap.add_argument('--browser-unverified-reason', default='')
+    ap.add_argument('--export-report', type=Path)
     args = ap.parse_args()
     if args.output_directory.suffix.lower() == '.html': ap.error('Use a new output directory, not a standalone HTML filename')
     report = release(args.bank, args.framework, args.output_directory, args.progress,
-                     args.browser_report, args.browser_unverified_reason)
+                     args.browser_report, args.browser_unverified_reason, export_path=args.export_report)
     print(json.dumps({'state': report['state'], 'label': report.get('label'), 'errors': report['errors']}, ensure_ascii=False))
     return 0 if report['state'] == 'released' else 1
 

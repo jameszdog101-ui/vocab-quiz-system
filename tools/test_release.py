@@ -9,15 +9,17 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from build_quiz import DATA, build
 from finalize_bank import answer_positions, finalize
 from github_snapshot import restore
+from package_delivery import package_release
 from preflight import check, initialize, write_json
 from record_review import record
 from release_contract import ROOT, load_lock, sha256
 from release_quiz import release
-from run_progress import update
+from run_progress import inspect_resume, update
 from validate_bank import sentence_count, validate
 
 FRAMEWORK = ROOT/'output/v4.3/Voc_System_v2.2_Framework.html'
@@ -59,19 +61,36 @@ def prepare_run(directory, bank=None, repair=True):
     return run, path
 
 
+def fixture_exports(run, bank_path, *, stale=False):
+    directory = run/'exports'; directory.mkdir()
+    pdf = b'%PDF-1.3\n/Type /Page\n%%EOF\n'
+    (directory/'錯題訂正.pdf').write_bytes(pdf)
+    archive = directory/'review-questions.zip'
+    with ZipFile(archive, 'w') as output:
+        output.writestr('review-question-1.jpg', b'\xff\xd8fixture\xff\xd9')
+    html, _ = build(json.loads(bank_path.read_bytes()), FRAMEWORK.read_bytes().decode('utf-8-sig'))
+    path = directory/'export-report.json'
+    evidence = {'htmlSha256': 'wrong' if stale else sha256(html.encode('utf-8')),
+                'engine': 'unit-test format fixture only', 'testedAt': '2026-12-08',
+                'artifacts': {'pdf': sha256(pdf), 'zip': sha256(archive.read_bytes())}}
+    write_json(path, evidence)
+    return path, sha256(html.encode('utf-8'))
+
+
 class ReleaseTests(unittest.TestCase):
     def test_connector_snapshot_restores_locked_tools_and_rejects_damaged_parts(self):
-        lock, fingerprint = load_lock()
         with tempfile.TemporaryDirectory() as directory:
             temp = Path(directory)
             snapshot = temp/'input'
             shutil.copytree(ROOT/'config/github-snapshot', snapshot)
+            manifest = json.loads((snapshot/'manifest.json').read_bytes())
+            fingerprint = manifest['lockSha256']
             output = temp/'tools'
             with self.assertRaisesRegex(ValueError, 'selected GitHub lock'):
                 restore(snapshot, output, '0'*64)
             self.assertFalse(output.exists())
             restored = restore(snapshot, output, fingerprint)
-            self.assertEqual(restored['restoredFiles'], 1 + len(lock['files']))
+            self.assertEqual(restored['restoredFiles'], len(manifest['files']))
             self.assertEqual(check(output)['status'], 'ready')
             damaged = snapshot/'part-01.txt'
             damaged.write_bytes(damaged.read_bytes()[1:])
@@ -347,11 +366,33 @@ class ReleaseTests(unittest.TestCase):
                 write_json(path, working)
                 checkpoint = update(progress, 'end', bank=path, ids=ids, reviewer='pilot fixture',
                                     next_stage='generate' if end < 6 else None)
-                working = json.loads(path.read_bytes())
+                resume = inspect_resume(progress, path)
+                self.assertEqual(resume['completedQuestionIds'], list(range(1, end + 1)))
+                self.assertEqual(resume['missingQuestionIds'], list(range(end + 1, 7)))
+                self.assertEqual(resume['nextStage'], 'generate' if end < 6 else 'release')
+                saved = path.read_bytes()
+                path.write_bytes(saved + b'\n')
+                with self.assertRaisesRegex(ValueError, 'saved snapshot do not match'):
+                    inspect_resume(progress, path)
+                path.write_bytes(saved)
+                working = json.loads(saved)
                 self.assertEqual(checkpoint['completedQuestionIds'], list(range(1, end + 1)))
-            result = release(path, FRAMEWORK, run/'quiz', progress, unverified_reason='pilot fixture')
+            export_path, _ = fixture_exports(run, path)
+            result = release(path, FRAMEWORK, run/'quiz', progress, export_path=export_path)
             self.assertEqual(result['state'], 'released', result['errors'])
             self.assertTrue(result['validation']['passed'])
+            destination = run / 'delivery.zip'
+            package = package_release(run / 'quiz', destination)
+            self.assertEqual(package['label'], 'released')
+            with ZipFile(destination) as archive:
+                self.assertEqual(set(archive.namelist()), {'quiz.html', 'review.md', 'release.json'})
+                for filename in archive.namelist():
+                    self.assertEqual(archive.read(filename), (run / 'quiz' / filename).read_bytes())
+            (run / 'quiz/quiz.html').write_bytes(b'modified HTML')
+            rejected = run / 'rejected.zip'
+            with self.assertRaisesRegex(ValueError, 'Published artifact hash mismatch'):
+                package_release(run / 'quiz', rejected)
+            self.assertFalse(rejected.exists())
 
     def test_combined_review_preserves_bank_and_progress_when_it_cannot_save(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -416,11 +457,9 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(release(path, FRAMEWORK, run/'quiz', progress,
                                      unverified_reason='fixture')['state'], 'released')
 
-    def test_stale_preflight_and_missing_browser_disclosure_block(self):
+    def test_stale_preflight_blocks(self):
         with tempfile.TemporaryDirectory() as directory:
             run, path = prepare_run(directory)
-            result = release(path, FRAMEWORK, run/'release', run/'progress.json')
-            self.assertEqual(result['state'], 'blocked')
             receipt = json.loads((run/'preflight.json').read_text(encoding='utf-8')); receipt['lockSha256'] = 'wrong'; write_json(run/'preflight.json', receipt)
             with self.assertRaises(ValueError): update(run/'progress.json', 'start', stage='review')
 
@@ -444,21 +483,48 @@ class ReleaseTests(unittest.TestCase):
             result = release(path, FRAMEWORK, run/'release', run/'progress.json', browser_path=browser)
             self.assertEqual(result['state'], 'blocked')
 
-    def test_new_run_and_matching_browser_receipt_release_successfully(self):
+    def test_new_run_requires_exports_and_accepts_matching_evidence_without_browser_operations(self):
         with tempfile.TemporaryDirectory() as directory:
             run, path = prepare_run(directory, repair=False)
-            first = release(path, FRAMEWORK, run/'release-001', run/'progress.json', unverified_reason='unit-test fixture only')
+            blocked = release(path, FRAMEWORK, run/'release-001', run/'progress.json')
+            self.assertIn('requires PDF and ZIP export evidence', blocked['errors'][0])
+            export_path, html_sha = fixture_exports(run, path, stale=True)
+            blocked = release(path, FRAMEWORK, run/'release-001', run/'progress.json', export_path=export_path)
+            self.assertIn('does not match this HTML', blocked['errors'][0])
+            evidence = json.loads(export_path.read_bytes())
+            evidence['htmlSha256'] = html_sha
+            write_json(export_path, evidence)
+            first = release(path, FRAMEWORK, run/'release-001', run/'progress.json', export_path=export_path)
             self.assertEqual(first['state'], 'released', first['errors'])
+            self.assertFalse(first['browserVerified'])
+            self.assertEqual(first['quizExports']['status'], 'passed')
             checks = {k:'passed' for k in ['desktop-answer-position','mobile-layout','shuffled-explanations',
                 'submission-review','complete-paper','download-reopen','no-student-records']}
             receipt = {'status':'passed','tester':'unit-test fixture, not a real browser','testedAt':'2026-12-08',
                        'checks':checks,'bankSha256':first['bankSha256'],'frameworkSha256':first['frameworkSha256'],
                        'htmlSha256':first['artifacts']['quiz.html']}
             browser = run/'browser.json'; write_json(browser, receipt)
-            second = release(path, FRAMEWORK, run/'release-002', run/'progress.json', browser_path=browser)
+            second = release(path, FRAMEWORK, run/'release-002', run/'progress.json', browser_path=browser, export_path=export_path)
             self.assertEqual(second['state'], 'released', second['errors'])
             self.assertTrue(second['browserVerified'])
             self.assertEqual(second['label'], 'released')
+
+    def test_closed_pool_checks_each_option_and_invalidates_changed_source_evidence(self):
+        bank = fixture_bank()
+        bank['settings']['optionSourcePolicy'] = 'closed'
+        for question, item in zip(bank['questions'], bank['items']):
+            for index, entry in enumerate(item['optionChecks']):
+                entry['vocabularyId'] = item['targetVocabularyId'] if index == question['answer'] else bank['coreVocabulary'][0]['id']
+        bank = record(bank, [1, 2, 3, 4], 'unit-test source linkage fixture')
+        result = validate(bank, require_release=True)
+        self.assertTrue(result['passed'], result['errors'])
+        self.assertEqual(result['optionSourceCoverage']['distractors'], {'linked': 12, 'total': 12})
+        bank['coreVocabulary'][0]['source']['locator'] += ' revised'
+        self.assertTrue(any('stale' in error for error in validate(bank)['errors']))
+        item = bank['items'][0]
+        index = (bank['questions'][0]['answer'] + 1) % 4
+        item['optionChecks'][index]['vocabularyId'] = 'missing-id'
+        self.assertTrue(any('must reference a located corpus sense' in error for error in validate(bank, draft=True)['errors']))
 
 
 if __name__ == '__main__':
