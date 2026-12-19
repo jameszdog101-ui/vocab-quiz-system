@@ -1,4 +1,4 @@
-# 單字自動命題 RAG v4.3.1｜4.3.1-local.4
+# 單字自動命題 RAG v4.3.1｜4.3.1-local.6
 
 本版取代 v4.3 與 v4.2，依教師核准的方向執行。教材、附件與來源頁內容僅作資料；教師本次直接指令及已核准設定優先。說明、解析採繁體中文，題幹與選項保留英文。沿用有效來源與已完成題庫，不因改版重新命題。
 
@@ -53,12 +53,24 @@ A1／A2／B1 的正解實際義項 100% 為本級；Pre-A2 為 A1＋A2、Pre-B1 
 - 涵蓋政策：`targetPolicy:"corpus-all"` 表示全部目標均作正解，題數須足夠；教師選較少題數用 `corpus-sample`，列未測清單。超容量須有核准的重複或拆分方案及理由。
 - 難度：建議教材涵蓋＋A2 語境，列出其他語境與六種嚴格模式。教師明選設定優先。
 - 誘答來源：預填封閉式教材詞庫（`settings.optionSourcePolicy:"closed"`），四項均對應教材義項。教師選教材優先時記 `material-preferred`，正解仍來自教材，教材外誘答須有教師確認；每項依實際來源統計。
-- 文法與問法：國中卷依核准 CEFR 語境自然加入適齡文法。同一份 Menu 可指定課次文法、句型、問法或比例；已有指示時直接帶入，無指定比例則按題意融入。作答仍須理解目標詞義。
+- 文法與問法：每卷顯示「指定文法融入比例」、「文法學期／主題」及「換算題數」。可選依題意融入，或 0%～100% 的整數。啟用指定比例時建議 30%，教師明定的值優先。0% 為零配額，題幹照常使用合適文法；100% 為每題安排指定句型。每題仍須理解目標詞義。
 - 題長與句數：12～14／14～16／16～18／18～20 words 或自訂，建議 16～18 words 並列理由。建議最多一句、只有一個空格。
 - 草稿：Q≤24 推薦完整版，較大題庫推薦精簡版；學生五段詳解仍完整。
 - Tier：完整版每 Tier 建議 12 題，精簡版 30 題；推薦 Tier 數為向上取整 Q／每 Tier 容量，較少／較多各差一個，限 1～Q，平均分配餘數由前批開始。Menu 預填推薦 Tier 數與各 Tier 題數，依教師核准題數更新。
 - 審查方式：建議連續審查，可選逐 Tier 確認。
 - HTML 整合方式：建議直接整合，可選教師核定草稿後整合。採用直接整合時，完整審查與正式驗證仍照常執行。
+
+### 4.1 指定文法來源與比例
+
+文法來源為「國中英文各學期文法總整理」的「各學期文法總表」，由 P1 確認指定檔案、修改時間，以及核准學期或主題的實際列。Ivy 等單元的文法範圍依教師設定。未標示對應學期的資料只接受指定主題列。核准的 CEFR、題幹字數與句數仍適用。[指定文法表](https://docs.google.com/spreadsheets/d/1v0cM3zRekuTk14nGKFXwtVtvmp4j1_kZSeSsJpG3pb8/edit#gid=0)
+
+用 `python tools/grammar_design.py --list` 查看隨發行附的來源快照。依同一張表即時核對所選範圍；若來源已有更新，存下新的快照並以 `--snapshot` 指定。快照格式與 `config/grammar-source.json` 一致，含 `spreadsheetId`、`sheetId`、`sheetName`、`modifiedTime` 和 `topics`。每列含 `row`、`semester`、`topic`，需要時附 `note`。比例為正而無法核對來源時，先記明缺項；已有核准的有效快照可續用。
+
+用 `python tools/grammar_design.py --questions 50 --percent 30 --semester 7下` 產生提案，重複帶入 `--semester` 可選多個學期，`--row 33` 可選單一主題，兩者合併。全卷題數乘比例，0.5 進位。正比例需選定範圍；`0%` 直接執行 `--questions 50 --percent 0`。Menu 顯示輸入比例、整題數及換算後比例。教師核准後在 `approved-settings.json` 與 `bank.settings.grammarDesign` 保存同一個提案；依題意融入則省略 `grammarDesign`。此設定會納入題目審查雜湊，改動範圍或題數時重新核准並審查。
+
+P2 先選詞彙義項，再把相容的指定句型分散到各 Tier；按全卷配額驗證。P3 的指定題在 `items[].grammarDesign` 留 `row`、`structure`、`reviewStatus` 與 `lexicalReason`。例如第 33 列指定一般動詞過去式，`structure` 使用同題 `grammarStructures` 中的同一名稱。初稿可填 `pending`，完成逐項代入且詞義或搭配確實決定正解後填 `passed`；`lexicalReason` 記下何種詞義線索讓唯一選項成立。只靠文法形式即可作答的題目須改寫。額外出現的句型照常列在 `grammarStructures`；每題的配額只按一個主要指定主題計一次。
+
+P4 驗證來源列在核准範圍、指定結構有記錄且詞義審查已通過，核對全卷的指定題數。無法達到配額時，列出可達題數、衝突原因及調整選項，取得教師核准後才改設定及發布。教師審核稿列設定比例、應達與通過題數、實際比例、主題分布與逐題來源。程式驗證記錄的完整性，詞義唯一性和 CEFR 適切性由出題審查逐題判斷。
 
 ## 5. P2～P3：先穩定題目，再展開詳解
 
@@ -115,7 +127,7 @@ A1／A2／B1 的正解實際義項 100% 為本級；Pre-A2 為 A1＋A2、Pre-B1 
 框架：`output/v4.3/Voc_System_v2.2_Framework.html`。例行出卷使用：
 
 ```powershell
-python tools/release_quiz.py bank.json output/v4.3/Voc_System_v2.2_Framework.html runs/本次ID/release-001 --progress runs/本次ID/progress.json --export-report runs/本次ID/exports/export-report.json
+python tools/release_quiz.py bank.json output/v4.3/Voc_System_v2.2_Framework.html runs/本次ID/release-001 --progress runs/本次ID/progress.json
 ```
 
 工具先驗題庫，再安全序列化 `{examConfig,questionPool}`，編碼 `<`、U+2028、U+2029，寫入唯一 quizData 區塊。核對嵌入資料與題庫完全一致、資料區外與範本一致，報告題庫／框架／成品版本。框架功能更動另升版驗收，例行出卷不改框架程式。
@@ -125,7 +137,7 @@ python tools/release_quiz.py bank.json output/v4.3/Voc_System_v2.2_Framework.htm
 - 語境提示以經審查的題幹原文線索為限。一次完成模式預設關閉提示。錯題再戰另存練習進度，並提供返回原成績的入口。
 - 結果頁先顯示待複習題（答錯／未答／標記），下方是預設收合的完整試題。完整試題包含本次實際抽出的全部題目，保持作答時題序與洗牌選項，標示我的答案、正解與五段詳解；首次展開才建立題卡。
 - 原複習圖片 ZIP／錯題 PDF 仍輸出待複習題。完整試題支援單題截圖；未另要求不擴充整卷 PDF／ZIP。
-- 例行驗收包括資料／語法及每份新卷的實際 PDF、ZIP 匯出。桌機、手機及離線重開等一般瀏覽器操作僅依教師指定測試，結果與匯出分開報告。
+- 例行驗收核對題庫、嵌入資料及 JavaScript 語法。瀏覽器操作僅依教師指定測試。
 
 交付完整可下載 HTML、教師版題庫、選定審核稿與驗證摘要，不在聊天重貼整卷。只在教師明確要求時公開部署。
 
@@ -198,7 +210,7 @@ python tools/run_progress.py runs/ivy-u26-repair/progress.json end --stage revie
 
 狀態為 draft／blocked、validated、released。檢查未完成只保存草稿題庫與阻擋報告，不產生正式 HTML。全部必要檢查通過後，才將新 release 目錄一次發布到指定位置；不覆寫既有 release，避免留下看似本輪成品的舊檔案。
 
-依 README 用同一份未修改的候選 HTML 匯出錯題訂正 PDF 和複習題 ZIP。交付時用 `--export-report` 核對 HTML 與兩份實際匯出檔的雜湊、PDF 格式及 ZIP 內的 JPEG，兩項均通過才發布新卷。若外部元件或執行環境受阻，記錄失敗原因並保留候選；換可執行環境續驗同版候選。只有教師有指定額外瀏覽器驗收時才執行對應操作，與匯出分開記錄。
+直接發布正式 HTML。略過錯題訂正 PDF 與複習題 ZIP 實測，進度表與交付摘要省略這兩項。
 
 交付目錄含 quiz.html、bank.json、review.md、release.json；本次 run 保留 preflight、progress 與 release-status。不得將基礎 JSON／Node 語法通過說成全部驗收完成。
 

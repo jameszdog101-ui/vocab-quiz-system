@@ -78,7 +78,11 @@ def check(root=ROOT, *, project_prompt=None, project_rag_path=None):
         except (OSError, subprocess.SubprocessError) as exc: errors.append(f'Node unavailable: {exc}')
         # Probe imports/CLI without running generation or third-party code.
         if not errors:
-            for script in ['validate_bank.py', 'finalize_bank.py', 'apply_question_patch.py', 'release_quiz.py', 'run_progress.py']:
+            scripts = ['validate_bank.py', 'finalize_bank.py', 'apply_question_patch.py', 'release_quiz.py',
+                       'run_progress.py']
+            if 'tools/grammar_design.py' in lock['files']:
+                scripts.append('grammar_design.py')
+            for script in scripts:
                 try:
                     subprocess.run([sys.executable, str(root/'tools'/script), '--help'],
                                    capture_output=True, text=True, timeout=15, check=True)

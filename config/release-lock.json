@@ -7,13 +7,13 @@
   },
   "files": {
     "START_HERE.md": {
-      "sha256": "f02c7dc2bb69cf3df87c914e77a6df95892e8e631d9391a7743321a83cb43008"
+      "sha256": "bb5386ab71098fa107612b384a01994500260eab3ae407c0e9920e56a921dd9a"
     },
     "ChatGPT_Project_Prompt_v4.3.1.txt": {
-      "sha256": "1122fcf292dfe4bec713d59c60b56baf1175bb8837e216c911bef7c6be9a819b"
+      "sha256": "39f065edad06f5f9c1c45f656db2c7d6fa66897e2bbc8996a5b9677a272811bb"
     },
     "單字自動命題_RAG_v4.3.1_啟動檢查與正式交付.md": {
-      "sha256": "77a64bfbea1f84afd31b08b1c301c9c676c6e76f14b80431279c4b9d33389ac7"
+      "sha256": "290c2ba129546599e4c5ce1638c3bf42eb5f942388e4471487c94399935ce30d"
     },
     "CEFR_英文單字四選一命題清單.md": {
       "sha256": "f2124ebbff35112b0176c6863deb08d1159b111681faede639bcdc907c8e71c0"
@@ -31,31 +31,37 @@
       "sha256": "cb258d3423f55553d4f1a53ea6b21d594b26aecec2db27f36e2b6887bd4f2c89"
     },
     "tools/preflight.py": {
-      "sha256": "1ba53bbc4c9757646795cb156435ca9f62d57969edd3db49d078a4769770cb58"
+      "sha256": "0360c2a7ca2400d12c8507f299e42b84974d1b9c9fb1134db5bd489a0f60337f"
     },
     "tools/record_review.py": {
       "sha256": "5b5e2419aa9a8046fc2fc4b5d72596feb5c753f36c39cc0784fd5ac2aedeac53"
     },
     "tools/release_contract.py": {
-      "sha256": "5d25f08bd74c8fdaff27f15c3f8d1bc90dc80067943fcbacaaf4a644efb18380"
+      "sha256": "c2462c36af44c75c318b9b71f3d8ab097c05eee60b2f81b51de12587faa0cbc6"
     },
     "tools/release_quiz.py": {
-      "sha256": "3e810f79a5a351ebded35c6b8b21031f958f54a13363418829b58a3874622fec"
+      "sha256": "d873369ee075420e74ebc874467f2baf26aed90e99af9d8b9e13277dbe7ea4ae"
     },
     "tools/render_review.py": {
-      "sha256": "0bb4e529b69b665b0ff8880f56510d49a4672a55dd1dad890b97421657ee8880"
+      "sha256": "27fe02a6c368ad78eb2e7826dc80cf19f98e81f0551369c8199a8b780decd672"
     },
     "tools/run_progress.py": {
       "sha256": "26204fb4b6cfe1b063ae7f6d90fa7c43599f1895d361307790650fef3e591721"
     },
     "tools/validate_bank.py": {
-      "sha256": "5808c10827db85b7cc30f0e374f90c541e60918b0ba1c03b5454b29789c66510"
+      "sha256": "11a7ef4ef71afb562498211b2a821e8c8d87df97aa3f2ed0f6fba5208c68b837"
+    },
+    "tools/grammar_design.py": {
+      "sha256": "c552cf758029761dc35b194d0b4bcbd8f69b95489371c0967bb3eb058c23cd35"
+    },
+    "config/grammar-source.json": {
+      "sha256": "3d990eb207149fff07d7d2ad33f601bb986c409d685d19a4eaef8242fedb037a"
     },
     "README.md": {
-      "sha256": "d5d7a6eae27b71c1958668c1eb2effcda3e93ae5f56eca28b9d8057278830b5f"
+      "sha256": "13bc6c55e148dcbb13c5b919c8bd4ba63b875f461a507ab02d7abe03212769cd"
     },
     "tools/apply_question_patch.py": {
-      "sha256": "0aad77ac9d4872212dbac4f023937ef2fbee58bde78d7304944a321bbc73e574"
+      "sha256": "caa725e0a1532231c6cbeedb0d12098927ada683fade618c23986d02b86ff1e9"
     },
     "tools/package_delivery.py": {
       "sha256": "c7c9ba614c8dfafdae8bfe122cbde363bff3801aaa2669d67c9544ca93f60a9e"
@@ -64,5 +70,5 @@
       "sha256": "326183c7685b707e290b86e6ed9c212cfce3d7e64f3ff4ce44366be01f840ea4"
     }
   },
-  "toolkitRelease": "4.3.1-local.4"
+  "toolkitRelease": "4.3.1-local.6"
 }

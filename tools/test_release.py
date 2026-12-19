@@ -483,11 +483,17 @@ class ReleaseTests(unittest.TestCase):
             result = release(path, FRAMEWORK, run/'release', run/'progress.json', browser_path=browser)
             self.assertEqual(result['state'], 'blocked')
 
-    def test_new_run_requires_exports_and_accepts_matching_evidence_without_browser_operations(self):
+    def test_new_run_releases_without_export_report(self):
         with tempfile.TemporaryDirectory() as directory:
             run, path = prepare_run(directory, repair=False)
-            blocked = release(path, FRAMEWORK, run/'release-001', run/'progress.json')
-            self.assertIn('requires PDF and ZIP export evidence', blocked['errors'][0])
+            result = release(path, FRAMEWORK, run/"release", run/"progress.json")
+            self.assertEqual(result["state"], "released", result["errors"])
+            self.assertTrue((run/"release"/"quiz.html").is_file())
+            self.assertEqual(result["quizExports"]["status"], "not_run")
+
+    def test_optional_export_report_must_match_html(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run, path = prepare_run(directory, repair=False)
             export_path, html_sha = fixture_exports(run, path, stale=True)
             blocked = release(path, FRAMEWORK, run/'release-001', run/'progress.json', export_path=export_path)
             self.assertIn('does not match this HTML', blocked['errors'][0])

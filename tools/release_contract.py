@@ -38,6 +38,9 @@ def review_fingerprint(bank, question, item):
         source_ids = {entry.get('vocabularyId') for entry in item.get('optionChecks', [])}
         payload['optionVocabulary'] = [v for v in bank.get('coreVocabulary', []) if v.get('id') in source_ids]
         payload['review']['grammarStructures'] = item.get('grammarStructures', [])
+    if item.get('grammarDesign') is not None:
+        payload['review']['grammarDesign'] = item['grammarDesign']
+        payload['review']['grammarStructures'] = item.get('grammarStructures', [])
     return sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
 
 

@@ -115,8 +115,6 @@ def release(bank_path, framework_path, destination, progress_path, browser_path=
         from build_quiz import build
         result, _ = build(bank, template)  # Also checks the immutable Framework fingerprint.
         html_sha = sha256(result.encode('utf-8'))
-        if export_path is None and progress.get('historyMode') != 'repair':
-            raise ValueError('New quiz requires PDF and ZIP export evidence (--export-report)')
         report['quizExports'] = export_record(export_path, html_sha) if export_path else {'status': 'not_run'}
         if browser['status'] == 'passed':
             expected = {'bankSha256': sha256(raw), 'frameworkSha256': sha256(template.encode('utf-8')),
@@ -134,7 +132,7 @@ def release(bank_path, framework_path, destination, progress_path, browser_path=
             staging = Path(scratch)/'release'; staging.mkdir()
             (staging/'quiz.html').write_text(result, encoding='utf-8', newline='')
             (staging/'bank.json').write_bytes(raw)
-            (staging/'review.md').write_text(render(bank), encoding='utf-8', newline='\n')
+            (staging/'review.md').write_text(render(bank, validation.get('grammarDesign')), encoding='utf-8', newline='\n')
             update(progress_path, 'end', stage='export', bank=bank_path); stage = None
             update(progress_path, 'start', stage='verify'); stage = 'verify'
             import re

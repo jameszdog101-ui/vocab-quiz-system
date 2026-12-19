@@ -4,6 +4,7 @@ import collections
 import json
 import re
 from pathlib import Path
+from grammar_design import validate_design
 from release_contract import option_checks_valid, review_errors
 
 LEVELS = ['A1', 'A2', 'B1', 'B2']
@@ -227,12 +228,16 @@ def _validate(bank, require_release=False, draft=False, question_ids=None):
         warnings.append(f'{levels["unverified"]} target senses lack independent CEFR verification; not required in context mode')
     if whole_bank and len(questions) >= 12 and all(answers[i] == answers[i % 4] for i in range(len(answers))):
         warnings.append('answer positions repeat every four questions; runtime options are shuffled')
+    checked_items = items if question_ids is None else [item for item in items if item['questionId'] in question_ids]
+    design_errors, design_report = validate_design(settings, checked_items, draft=draft, complete=whole_bank)
+    errors.extend(design_errors)
     return {'passed': not errors, 'questionCount': len(questions), 'errors': errors, 'warnings': warnings,
             'answerCounts': counts, 'tierCounts': dict(tier_counts), 'coverage': len(coverage)/len(vocab),
             'targetCoverage': len(set(targets))/len(vocab),
             **({'optionSourceCoverage': {role: {'linked': source_counts[role], 'total': source_totals[role]}
                                          for role in ('answers', 'distractors')},
                 'grammarQuestions': grammar_questions, 'grammarDistribution': dict(sorted(grammar.items()))} if source_policy else {}),
+            **({'grammarDesign': design_report} if design_report is not None else {}),
             'targetSenseLevels': dict(levels), 'wordCountRange': [min(lengths), max(lengths)] if lengths else [],
             'notVerifiedByCode': ['semantic uniqueness', 'CEFR evidence validity', 'context difficulty', 'browser interactions']}
 

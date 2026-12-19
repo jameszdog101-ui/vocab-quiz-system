@@ -72,6 +72,9 @@ def apply_patch(bank, updates):
         if 'reviewStatus' in question:
             question['reviewStatus'] = 'pending'
         item['reviewStatus'] = 'pending'
+        if item.get('grammarDesign') is not None:
+            item['grammarDesign']['reviewStatus'] = 'pending'
+            item['grammarDesign'].pop('lexicalReason', None)
         if bank['settings'].get('cefrMode', '').endswith('-Context'):
             item['contextReviewStatus'] = 'pending'
         item.pop('reviewContentSha256', None)
